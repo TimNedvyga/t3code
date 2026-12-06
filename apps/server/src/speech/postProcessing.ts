@@ -15,6 +15,10 @@ import { buildTranscriptionPostProcessingPrompt } from "../textGeneration/Transc
 import { applySpeechAliases } from "./customWords.ts";
 import { SpeechOperationError } from "./SpeechService.ts";
 
+// A take this short has nothing worth a model round trip.
+const MAX_UNPROCESSED_WORDS = 2;
+const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
 export class SpeechPostProcessing extends Context.Service<
   SpeechPostProcessing,
   {
@@ -32,7 +36,11 @@ const make = Effect.gen(function* () {
   return SpeechPostProcessing.of({
     process: Effect.fn("SpeechPostProcessing.process")(
       function* (input) {
-        if (input.transcript.trim().length === 0) return { text: input.transcript };
+        const words = countWords(input.transcript);
+        if (words === 0) return { text: input.transcript };
+        if (words <= MAX_UNPROCESSED_WORDS) {
+          return { text: applySpeechAliases(input.transcript, input.options.speechCustomWords) };
+        }
         const settings = yield* settingsService.getSettings;
         const providers = yield* providerRegistry.getProviders;
         const { mode, customInstructions } = input.options.speechPostProcessingPrompt;
