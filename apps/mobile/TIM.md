@@ -1,0 +1,40 @@
+# Tim's build
+
+The iOS app under Tim's own identity: name `T3`, bundle `com.respiregames.t3code`, team `A2LS3PGF58`.
+One switch, `T3CODE_TIM_BUILD=1` (env or the repository-root `.env.local`), applies `tim.config.ts`:
+
+- Off: T3 Connect relay and Clerk (no keys set), Apple sign-in, Expo OTA updates, the t3.codes
+  associated domains, the push entitlement, the widgets and their Live Activity.
+- On: the share extension `com.respiregames.t3code.sharing` with App Group `group.com.respiregames.t3code`.
+
+The app pairs directly with a T3 server by host and pairing token; the server's TLS certificate must be
+trusted by the device (no custom trust in the app). Enter the address with `https://`: a bare IP means
+`http`. A TLS proxy in front of T3 must send `X-Forwarded-Proto: https`, or the app's DPoP proofs do not
+match the URL the server sees and pairing fails with "The environment credential is invalid".
+
+## Build
+
+From `apps/mobile`. Release builds embed the JS bundle, so no Metro.
+
+```sh
+export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 # CocoaPods fails without a UTF-8 locale
+T3CODE_TIM_BUILD=1 EXPO_NO_GIT_STATUS=1 CI=1 npx expo prebuild --clean --platform ios
+cd ios
+
+# Simulator: build/dd-sim/Build/Products/Release-iphonesimulator/T3.app
+xcodebuild -workspace T3.xcworkspace -scheme T3 -configuration Release \
+  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath build/dd-sim build
+
+# Device: build/dd-device/Build/Products/Release-iphoneos/T3.app
+xcodebuild -workspace T3.xcworkspace -scheme T3 -configuration Release \
+  -destination 'generic/platform=iOS' -derivedDataPath build/dd-device \
+  -allowProvisioningUpdates build
+```
+
+## Gotchas
+
+- `expo prebuild` regenerates `ios/` even without `--clean`, Pods included: always run it with the
+  locale above so its `pod install` succeeds.
+- Expo sets the signing team before expo-sharing adds its target; `tim.config.ts` sets it again after.
+- New App IDs or profiles fail with "No Accounts" while the Mac's screen is locked.
