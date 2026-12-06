@@ -296,6 +296,28 @@ it.layer(layerClaudeTextGenerationTest)("ClaudeTextGeneration", (it) => {
     }),
   );
 
+  it.effect("cleans up a transcript from a plain JSON reply, without --json-schema", () =>
+    withFakeClaudeEnv(
+      {
+        output: JSON.stringify({ result: '{"transcription": "Зроби коміт."}' }),
+        argsMustNotContain: "--json-schema",
+      },
+      (textGeneration) =>
+        Effect.gen(function* () {
+          const generated = yield* textGeneration.generateTranscriptionPostProcessing({
+            cwd: process.cwd(),
+            prompt: "зроби коміт",
+            modelSelection: {
+              instanceId: ProviderInstanceId.make("claudeAgent"),
+              model: SYNTHETIC_CLAUDE_STANDARD_MODEL,
+            },
+          });
+
+          expect(generated.transcription).toBe("Зроби коміт.");
+        }),
+    ),
+  );
+
   it.effect("passes --settings from the instance launch args to Claude text generation", () =>
     withFakeClaudeEnv(
       {

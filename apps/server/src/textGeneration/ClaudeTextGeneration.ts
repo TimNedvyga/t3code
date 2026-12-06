@@ -80,6 +80,16 @@ function investigationSettings(
 const NO_SESSION_PERSISTENCE = "--no-session-persistence";
 // Claude Code before 2.0.63 exits with this on stderr; those runs retry without the flag.
 const NO_SESSION_PERSISTENCE_REJECTED = `error: unknown option '${NO_SESSION_PERSISTENCE}'`;
+// --json-schema makes Haiku 5.5 reason before it answers, seconds on every dictation. Clean-up asks
+// for JSON in its prompt instead and skips the CLAUDE.md files, memory and background traffic.
+const PLAIN_REPLY_ENVIRONMENT = {
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
+  CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1",
+  CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1",
+};
+const decodeClaudeResultText = Schema.decodeEffect(
+  Schema.fromJsonString(Schema.Struct({ result: Schema.String })),
+);
 // Only a rejection of images as such marks a model text-only, not a size or count limit.
 const IMAGES_UNSUPPORTED =
   /image[^\n]*(?:not support|unsupported)|(?:not support|unsupported)[^\n]*image/i;
@@ -230,6 +240,10 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
             ),
           )
         : cwd;
+    const plainReply = operation === "generateTranscriptionPostProcessing";
+    const processEnvironment = plainReply
+      ? { ...claudeEnvironment, ...PLAIN_REPLY_ENVIRONMENT }
+      : claudeEnvironment;
     const catalog = yield* routeModelCatalog(yield* scopedModelCatalog, workingDirectory);
     const resolvedModelSelection = {
       ...modelSelection,
@@ -339,8 +353,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
           ...(streamJson
             ? ["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]
             : ["--output-format", "json"]),
-          "--json-schema",
-          jsonSchemaStr,
+          ...(plainReply ? [] : ["--json-schema", jsonSchemaStr]),
           "--model",
           apiModelId,
           ...(cliEffort ? ["--effort", cliEffort] : []),
@@ -364,10 +377,10 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
           "--permission-mode",
           "dontAsk",
         ],
-        { env: claudeEnvironment },
+        { env: processEnvironment },
       );
       const command = ChildProcess.make(spawnCommand.command, spawnCommand.args, {
-        env: claudeEnvironment,
+        env: processEnvironment,
         cwd: workingDirectory,
         shell: spawnCommand.shell,
         stdin: {
@@ -459,6 +472,24 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
         }),
       ),
     );
+
+    if (plainReply) {
+      const { result } = yield* decodeClaudeResultText(rawStdout).pipe(
+        Effect.mapError(
+          (cause) =>
+            new TextGenerationError({
+              operation,
+              detail: "Claude CLI returned unexpected output format.",
+              cause,
+            }),
+        ),
+      );
+      return yield* TextGenerationOperations.decodeJsonReply(
+        { operation, outputSchema: outputSchemaJson },
+        "Claude",
+        result,
+      );
+    }
 
     const output = yield* decodeClaudeOutput(rawStdout).pipe(
       Effect.catchTags({
