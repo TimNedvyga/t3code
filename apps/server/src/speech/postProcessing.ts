@@ -1,6 +1,7 @@
 import {
   DEFAULT_SPEECH_POST_PROCESSING_PROMPT,
   type EnvironmentSpeechPostProcessingRequest,
+  TextGenerationError,
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -17,6 +18,8 @@ import { SpeechOperationError } from "./SpeechService.ts";
 
 // A take this short has nothing worth a model round trip.
 const MAX_UNPROCESSED_WORDS = 2;
+// Fillers and spoken corrections drop some words; a reply this much shorter lost speech.
+const MIN_KEPT_WORD_SHARE = 0.6;
 const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
 export class SpeechPostProcessing extends Context.Service<
@@ -60,12 +63,14 @@ const make = Effect.gen(function* () {
           modelSelection: resolveSpeechPostProcessingModelSelection(settings, providers),
         });
         const text = generated.transcription.trim();
-        return {
-          text:
-            text.length > 0
-              ? applySpeechAliases(text, input.options.speechCustomWords)
-              : input.transcript,
-        };
+        if (text.length === 0) return { text: input.transcript };
+        if (countWords(text) < words * MIN_KEPT_WORD_SHARE) {
+          return yield* new TextGenerationError({
+            operation: "generateTranscriptionPostProcessing",
+            detail: "Clean-up dropped too many words.",
+          });
+        }
+        return { text: applySpeechAliases(text, input.options.speechCustomWords) };
       },
       Effect.scoped,
       Effect.mapError((cause) => new SpeechOperationError({ operation: "post-processing", cause })),
