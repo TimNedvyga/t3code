@@ -37,8 +37,10 @@ function adjustPlugin(plugin: Plugin): Plugin {
 export function withTimBuild(config: ExpoConfig): ExpoConfig {
   // Thread links and Clerk use t3.codes domains that do not list this app.
   const { associatedDomains: _, ...ios } = config.ios ?? {};
+  // Without an EAS project id, Observe's native side gets no endpoint to send to.
+  const { owner: _owner, extra: { eas: _eas, ...extra } = {}, ...rest } = config;
   const timConfig: ExpoConfig = {
-    ...config,
+    ...rest,
     name: "T3",
     updates: { ...config.updates, enabled: false },
     ios: {
@@ -50,7 +52,12 @@ export function withTimBuild(config: ExpoConfig): ExpoConfig {
     plugins: (config.plugins ?? [])
       .filter((plugin) => !DROPPED_PLUGINS.has(pluginName(plugin)))
       .map(adjustPlugin),
-    extra: { ...config.extra, timBuild: true },
+    extra: {
+      ...extra,
+      timBuild: true,
+      relay: { url: null },
+      clerk: { publishableKey: null, jwtTemplate: null },
+    },
   };
   // Registered before the plugins, so these run after them: they see the share extension target
   // (Expo's own team mod runs before it exists) and the plugins' entitlements.
