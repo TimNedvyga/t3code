@@ -839,6 +839,10 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
               isVoiceInputPresented
             }
             focused={isFocused}
+            readDraft={async () => {
+              await inputRef.current?.flushPendingInput();
+              return getComposerDraftSnapshot(composerDraftKey).text;
+            }}
             onAccept={(accepted) => {
               props.onChangeDraftMessage(accepted.text);
               composerMenu.onSelectionChange(accepted.selection);

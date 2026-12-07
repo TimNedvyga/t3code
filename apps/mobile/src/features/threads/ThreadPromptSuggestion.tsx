@@ -27,6 +27,8 @@ export function ThreadPromptSuggestion(props: {
   readonly attachments: number;
   readonly busy: boolean;
   readonly focused: boolean;
+  /** The live draft, after keystrokes still in flight from the native editor. */
+  readonly readDraft: () => Promise<string>;
   readonly onAccept: (accepted: NonNullable<ReturnType<typeof acceptedPromptSuggestion>>) => void;
 }) {
   const { environmentId, thread } = props;
@@ -53,8 +55,8 @@ export function ThreadPromptSuggestion(props: {
     <SuggestionChip
       text={text}
       acceptsTab={props.focused}
-      onAccept={() => {
-        const accepted = acceptedPromptSuggestion(text, props.draft);
+      onAccept={async () => {
+        const accepted = acceptedPromptSuggestion(text, await props.readDraft());
         if (accepted !== null) props.onAccept(accepted);
       }}
     />
