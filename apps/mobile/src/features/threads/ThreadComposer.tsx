@@ -63,6 +63,7 @@ import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { ComposerAttachmentButton } from "./ComposerAttachmentButton";
+import { ThreadPromptSuggestion } from "./ThreadPromptSuggestion";
 import {
   ComposerAttachmentStrip,
   ComposerAttachmentThumbnail,
@@ -825,6 +826,25 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           />
         ) : null}
 
+        {props.isDraft || props.hidden ? null : (
+          <ThreadPromptSuggestion
+            environmentId={props.environmentId}
+            thread={props.selectedThread}
+            draft={draftMessage}
+            attachments={draftAttachments.length}
+            busy={
+              props.activeThreadBusy ||
+              queuedEdit !== null ||
+              isSubmissionLocked ||
+              isVoiceInputPresented
+            }
+            onAccept={(accepted) => {
+              props.onChangeDraftMessage(accepted.text);
+              composerMenu.onSelectionChange(accepted.selection);
+              inputRef.current?.focus();
+            }}
+          />
+        )}
         <ComposerSurface
           animateLayout={false}
           style={{

@@ -19,6 +19,8 @@ export function Chip(props: {
   readonly trailingIcon?: AppSymbolName;
   readonly size?: "small" | "default";
   readonly glass?: boolean;
+  /** Lets a long label use the row's width before truncating. */
+  readonly wide?: boolean;
   readonly colorScheme?: "light" | "dark";
   readonly onPress?: () => void;
   readonly accessibilityLabel?: string;
@@ -40,7 +42,7 @@ export function Chip(props: {
         numberOfLines={small ? undefined : 1}
         className={cn(
           "shrink",
-          !small && "max-w-[180px]",
+          !small && !props.wide && "max-w-[180px]",
           !small && "font-t3-medium",
           props.selected ? "text-primary-foreground" : "text-foreground-muted",
         )}

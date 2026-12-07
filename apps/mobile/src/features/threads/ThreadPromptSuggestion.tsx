@@ -1,0 +1,81 @@
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import type { EnvironmentId } from "@t3tools/contracts";
+import Animated, { FadeIn, FadeOut, ReduceMotion } from "react-native-reanimated";
+
+import { Chip } from "../../components/ui/Chip";
+import { useServerConfigs } from "../../state/entities";
+import { orchestrationEnvironment } from "../../state/orchestration";
+import { useEnvironmentQuery } from "../../state/query";
+import { useQuietThreadStructure } from "../../state/use-thread-detail";
+import { useHardwareKeyboardCommand } from "../keyboard/hardwareKeyboardCommands";
+import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
+import {
+  acceptedPromptSuggestion,
+  offeredPromptSuggestion,
+  promptSuggestionChipText,
+} from "./promptSuggestion";
+
+/** The provider's predicted next prompt as a chip above the thread composer, under the environment's Labs setting. */
+export function ThreadPromptSuggestion(props: {
+  readonly environmentId: EnvironmentId;
+  readonly thread: EnvironmentThreadShell;
+  readonly draft: string;
+  readonly attachments: number;
+  readonly busy: boolean;
+  readonly onAccept: (accepted: NonNullable<ReturnType<typeof acceptedPromptSuggestion>>) => void;
+}) {
+  const { environmentId, thread } = props;
+  // Older servers decode the missing setting as false, so true also proves the method exists.
+  const enabled =
+    useServerConfigs().get(environmentId)?.settings.promptSuggestionsEnabled === true &&
+    thread.latestRun !== null;
+  const { data } = useEnvironmentQuery(
+    enabled
+      ? orchestrationEnvironment.v2.promptSuggestion({
+          environmentId,
+          input: { threadId: thread.id },
+        })
+      : null,
+  );
+  const structure = useQuietThreadStructure(
+    enabled ? { environmentId, threadId: thread.id } : null,
+  );
+  const text = promptSuggestionChipText(
+    offeredPromptSuggestion(data, thread.latestRun, structure?.projection.runs ?? []),
+    props,
+  );
+  return text === null ? null : (
+    <SuggestionChip
+      text={text}
+      onAccept={() => {
+        const accepted = acceptedPromptSuggestion(text, props.draft);
+        if (accepted !== null) props.onAccept(accepted);
+      }}
+    />
+  );
+}
+
+// Mounted only while shown, so Tab is claimed only then.
+function SuggestionChip(props: { readonly text: string; readonly onAccept: () => void }) {
+  const { themeAppearance } = useAppearancePreferences();
+  useHardwareKeyboardCommand("acceptPromptSuggestion", () => {
+    props.onAccept();
+    return true;
+  });
+  return (
+    <Animated.View
+      className="flex-row pb-2"
+      entering={FadeIn.duration(160).reduceMotion(ReduceMotion.System)}
+      exiting={FadeOut.duration(120)}
+    >
+      <Chip
+        glass
+        wide
+        colorScheme={themeAppearance}
+        icon="text.bubble"
+        label={props.text}
+        onPress={props.onAccept}
+      />
+    </Animated.View>
+  );
+}
