@@ -21,6 +21,8 @@ const EXTENSIONS = [
     folders: ["tim-native/T3Widgets", "tim-native/Lucide", "modules/t3-tim-native/ios/Shared"],
   },
 ];
+// Swift compiled into the app target itself (App Intents must be there).
+const APP_FOLDERS = ["tim-native/T3App"];
 const FILE_TYPES = {
   ".swift": "sourcecode.swift",
   ".plist": "text.plist.xml",
@@ -221,16 +223,32 @@ function addExtension(config, project, extension, folderFiles) {
   });
 }
 
+function addToApp(project, files) {
+  const sources = project.hash.project.objects.PBXSourcesBuildPhase;
+  const phase = project
+    .getFirstTarget()
+    .firstTarget.buildPhases.map(({ value }) => sources[value])
+    .find(Boolean);
+  for (const { file, ref } of files.filter(({ file }) => file.endsWith(".swift"))) {
+    const comment = `${file} in Sources`;
+    phase.files.push({
+      value: addObject(project, "PBXBuildFile", { fileRef: ref, fileRef_comment: file }, comment),
+      comment,
+    });
+  }
+}
+
 module.exports = function withTimNative(config) {
   return withXcodeProject(config, (cfg) => {
     const project = cfg.modResults;
-    const folders = [...new Set(EXTENSIONS.flatMap(({ folders }) => folders))];
+    const folders = [...new Set([...APP_FOLDERS, ...EXTENSIONS.flatMap(({ folders }) => folders)])];
     const folderFiles = new Map(
       folders.map((folder) => [
         folder,
         addFolder(project, cfg.modRequest.platformProjectRoot, folder),
       ]),
     );
+    for (const folder of APP_FOLDERS) addToApp(project, folderFiles.get(folder));
     for (const extension of EXTENSIONS) addExtension(cfg, project, extension, folderFiles);
     return cfg;
   });
