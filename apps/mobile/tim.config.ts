@@ -9,7 +9,7 @@ const MAC_SETTINGS_URL = "https://192.168.1.84:3775/";
 
 type Plugin = NonNullable<ExpoConfig["plugins"]>[number];
 const pluginName = (plugin: Plugin) => (Array.isArray(plugin) ? plugin[0] : plugin);
-// The widgets and their Live Activity are fed by the relay.
+// Upstream's widgets and their Live Activity are fed by the relay; withTimNative adds T3Pad's.
 const DROPPED_PLUGINS = new Set<unknown>(["expo-widgets", "./plugins/withWidgetLogoAsset.cjs"]);
 
 function adjustPlugin(plugin: Plugin): Plugin {
@@ -49,11 +49,29 @@ export function withTimBuild(config: ExpoConfig): ExpoConfig {
       ...ios,
       bundleIdentifier: BUNDLE_ID,
       appleTeamId: TEAM_ID,
-      entitlements: { "keychain-access-groups": [`$(AppIdentifierPrefix)${BUNDLE_ID}`] },
+      entitlements: {
+        "keychain-access-groups": [`$(AppIdentifierPrefix)${BUNDLE_ID}`],
+        // The door's watcher marks alerts as messages from the thread, with the project's icon.
+        "com.apple.developer.usernotifications.communication": true,
+      },
+      infoPlist: {
+        ...ios.infoPlist,
+        // The fork's native module is autolinked into every build; it acts only in this one.
+        T3TimBuild: true,
+        NSSupportsLiveActivities: true,
+        NSSupportsLiveActivitiesFrequentUpdates: true,
+        NSUserActivityTypes: ["INSendMessageIntent"],
+        // Background pushes clear notifications read elsewhere.
+        UIBackgroundModes: [...(ios.infoPlist?.UIBackgroundModes ?? []), "remote-notification"],
+      },
     },
-    plugins: (config.plugins ?? [])
-      .filter((plugin) => !DROPPED_PLUGINS.has(pluginName(plugin)))
-      .map(adjustPlugin),
+    plugins: [
+      // First, so its project mod runs after expo-sharing's.
+      "./plugins/withTimNative.cjs",
+      ...(config.plugins ?? [])
+        .filter((plugin) => !DROPPED_PLUGINS.has(pluginName(plugin)))
+        .map(adjustPlugin),
+    ],
     extra: {
       ...extra,
       timBuild: true,
@@ -68,7 +86,8 @@ export function withTimBuild(config: ExpoConfig): ExpoConfig {
     appleTeamId: TEAM_ID,
   });
   return withEntitlementsPlist(withTeam, (modConfig) => {
-    delete modConfig.modResults["aps-environment"];
+    // Device builds are signed for development, Release included: sandbox APNs.
+    modConfig.modResults["aps-environment"] = "development";
     delete modConfig.modResults["com.apple.developer.applesignin"];
     return modConfig;
   });

@@ -12,6 +12,12 @@ if (!majorVersion) {
   throw new Error("fingerprint.config.js could not read the app version from app.config.ts");
 }
 
+// Tim's build: withTimNative references these files from the Xcode project, so a new one needs a prebuild.
+const timNativeFiles = fs
+  .readdirSync(path.join(__dirname, "tim-native"), { recursive: true, encoding: "utf8" })
+  .filter((file) => !path.basename(file).startsWith("."))
+  .sort();
+
 module.exports = {
   nativeModuleSourceType: "files",
   extraSources: [
@@ -22,5 +28,6 @@ module.exports = {
       filePath: "../../native/apple-speech/AppleSpeechEngine.swift",
       reasons: ["appleSpeech"],
     },
+    { type: "contents", id: "timNativeFiles", contents: timNativeFiles.join("\n") },
   ],
 };
