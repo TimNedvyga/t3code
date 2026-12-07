@@ -185,7 +185,11 @@ export function useGlobalVoiceInput() {
     audioLevels,
     isBusy: voiceInputBlocksSubmission(snapshot.state),
     session,
-    stop: () => session.controller.stop(),
+    // Each acts only in its own phase: stop while recording, skip while cleaning up.
+    stop: () => {
+      session.controller.skipPostProcessing();
+      return session.controller.stop();
+    },
     cancel: () => session.controller.cancel(),
   };
 }

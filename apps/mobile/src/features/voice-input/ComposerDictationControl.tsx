@@ -508,17 +508,20 @@ export function ComposerDictationPrimaryAction({
 }) {
   const gt = useGT();
   if (props.presentation.trailingAction === "confirm") {
+    const skips = props.state.phase === "post-processing";
     return (
       <VoiceActionButton
         ref={ref}
         size={props.size}
         accessibilityLabel={
-          props.presentation.confirmationEnabled
-            ? gt`Finish dictation`
-            : (props.presentation.statusLabel ?? gt`Preparing voice input`)
+          skips
+            ? gt({ context: "verb, skips cleaning up the transcript" })`Skip`
+            : props.presentation.confirmationEnabled
+              ? gt`Finish dictation`
+              : (props.presentation.statusLabel ?? gt`Preparing voice input`)
         }
         disabled={!props.presentation.confirmationEnabled}
-        icon="checkmark"
+        icon={skips ? "arrow.right" : "checkmark"}
         loading={!props.presentation.confirmationEnabled}
         onPress={props.onConfirm}
         variant="primary"

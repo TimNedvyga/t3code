@@ -69,7 +69,7 @@ export function resolveVoiceComposerPresentation(
           state.phase === "post-processing"
             ? resolve(msg("Cleaning up…"))
             : resolve(msg({ context: "voice input status" })`Transcribing`),
-        confirmationEnabled: false,
+        confirmationEnabled: state.phase === "post-processing",
       };
   }
 }
