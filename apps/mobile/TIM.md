@@ -11,7 +11,7 @@ One switch, `T3CODE_TIM_BUILD=1` (env or the repository-root `.env.local`), appl
 ## Native layer
 
 T3Pad's alerts, Live Activity and widgets, fed by T3Pad's push watcher (`door/push.py`) instead of the
-relay. Design: `~/claude-memory/docs/t3pad/specs/2026-12-07-t3-mobile-stage2-design.md`.
+relay, and its intents, quick actions and Pencil squeeze. Design: `~/claude-memory/docs/t3pad/specs/2026-12-07-t3-mobile-stage2-design.md`.
 
 - `plugins/withTimNative.cjs` adds two extension targets, `T3Notify` (`com.respiregames.t3code.notify`,
   notification service) and `T3Widgets` (`com.respiregames.t3code.widgets`, widgets and Live Activity),
@@ -41,6 +41,17 @@ relay. Design: `~/claude-memory/docs/t3pad/specs/2026-12-07-t3-mobile-stage2-des
   watcher starts, updates and ends the activity and reloads the widgets, and the app reloads them on each return
   to the foreground. A tap opens `t3code://threads/<env>/<thread>` (`Door.link`, each id encoded as the alerts'
   `deepLink`). Upstream's relay-fed Live Activity (`AgentActivity`) stays inert.
+- T3Pad's App Intents "New Thread" and "Dictate" (Action Button, Siri, Spotlight, Shortcuts; `tim-native/T3App/`,
+  which withTimNative compiles into the app target: the system reads App Intents from the app's own metadata) and
+  the same two as quick actions on the icon (set by the module; upstream's quick actions are Android-only). The
+  intents, the quick actions and an Apple Pencil Pro squeeze (`UIPencilInteraction` on each scene's main window,
+  only the active one acts) post an ask to the module (`Asks`), which keeps it until JS takes it, as one can come
+  before JS runs. `src/features/tim/dictation.ts` (`installTimAsks`, one line in `App.tsx`): "new" opens New task;
+  "dictate" and the squeeze call `requestDictation()`, as T3Pad: the composer on screen toggles its take (start,
+  or stop and transcribe); with none (a cold start too), New task opens and the take starts in the composer of
+  the draft the project picker opens. `t3code://new?dictate=1` does the latter directly (`takeDictateLink` in
+  `getAppStateFromPath`). `useDictationRequest` (one line in `ThreadComposer`) registers the focused composer;
+  a pending take is dropped once navigation leaves the new task's screens.
 - The Board's key: `T3PadKey = $(T3PAD_KEY)` in `tim-native/T3Widgets/Info.plist`, taken from the environment at
   xcodebuild time (T3Pad's `ship-mobile.sh` exports it from `~/.config/t3pad/board.key`), never committed. Built
   without it, the Board says "Can't reach T3".
@@ -80,7 +91,8 @@ From `apps/mobile`. Release builds embed the JS bundle, so no Metro.
 
 ```sh
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 # CocoaPods fails without a UTF-8 locale
-T3CODE_TIM_BUILD=1 EXPO_NO_GIT_STATUS=1 CI=1 npx expo prebuild --clean --platform ios
+export T3CODE_TIM_BUILD=1 # xcodebuild too: its bundle phase embeds the JS config (`extra.timBuild`)
+EXPO_NO_GIT_STATUS=1 CI=1 npx expo prebuild --clean --platform ios
 cd ios
 
 # Simulator: build/dd-sim/Build/Products/Release-iphonesimulator/T3.app
@@ -96,6 +108,10 @@ xcodebuild -workspace T3.xcworkspace -scheme T3 -configuration Release \
 ```
 
 ## Gotchas
+
+- An xcodebuild without `T3CODE_TIM_BUILD=1` builds the native layer but embeds upstream's JS config: the app
+  is named "T3 Code" in `EXConstants.bundle/app.config`, and the JS side of the fork (asks, thread alerts) stays
+  off while the native side runs.
 
 - `expo prebuild` regenerates `ios/` even without `--clean`, Pods included: always run it with the
   locale above so its `pod install` succeeds.
