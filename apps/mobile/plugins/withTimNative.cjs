@@ -13,7 +13,7 @@ const EMBED_PHASE = "Embed Foundation Extensions";
 // Folders relative to apps/mobile, each one Xcode group; a folder listed by several targets compiles into
 // each. A target's Info.plist and entitlements are in tim-native/<name>.
 const EXTENSIONS = [
-  { name: "T3Notify", suffix: "notify", folders: ["tim-native/T3Notify"] },
+  { name: "T3Notify", suffix: "notify", folders: ["tim-native/T3Notify", "tim-native/Lucide"] },
   { name: "T3Widgets", suffix: "widgets", folders: ["tim-native/T3Widgets"] },
 ];
 const FILE_TYPES = {
