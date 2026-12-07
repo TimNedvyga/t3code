@@ -3,9 +3,11 @@ import type { EnvironmentId } from "@t3tools/contracts";
 import Animated, { FadeIn, FadeOut, ReduceMotion } from "react-native-reanimated";
 
 import { Chip } from "../../components/ui/Chip";
+import { scopedThreadKey } from "../../lib/scopedEntities";
 import { useServerConfigs } from "../../state/entities";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentQuery } from "../../state/query";
+import { useComposerDraftSettings } from "../../state/use-composer-drafts";
 import { useQuietThreadStructure } from "../../state/use-thread-detail";
 import { useStableCallback } from "../../lib/useStableCallback";
 import {
@@ -47,9 +49,12 @@ export function ThreadPromptSuggestion(props: {
   const structure = useQuietThreadStructure(
     enabled ? { environmentId, threadId: thread.id } : null,
   );
+  // After /clear the next message starts a session that has not seen what the suggestion refers to.
+  const fresh =
+    useComposerDraftSettings(scopedThreadKey(environmentId, thread.id)).freshContext === true;
   const text = promptSuggestionChipText(
     offeredPromptSuggestion(data, thread.latestRun, structure?.projection.runs ?? []),
-    props,
+    { ...props, busy: props.busy || fresh },
   );
   return text === null ? null : (
     <SuggestionChip
