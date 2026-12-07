@@ -54,7 +54,7 @@ describe("dictation", () => {
 
   it("toggles the composer on screen", () => {
     const toggle = vi.fn();
-    unregister = registerDictationComposer(toggle);
+    unregister = registerDictationComposer(toggle, false);
     requestDictation();
     expect(toggle).toHaveBeenCalledOnce();
     expect(links).toEqual([]);
@@ -68,10 +68,10 @@ describe("dictation", () => {
     settlePendingDictation(live("NewTaskProject"));
     settlePendingDictation(live("Thread", { draft: { draftId: "d" } }));
     const toggle = vi.fn();
-    unregister = registerDictationComposer(toggle);
+    unregister = registerDictationComposer(toggle, true);
     expect(toggle).toHaveBeenCalledOnce();
     unregister();
-    unregister = registerDictationComposer(toggle);
+    unregister = registerDictationComposer(toggle, true);
     expect(toggle).toHaveBeenCalledOnce();
   });
 
@@ -79,21 +79,35 @@ describe("dictation", () => {
     takeDictateLink(linked("NewTaskProject", { dictate: "1" }));
     fixture.onState?.({ data: { state: live("Thread", { threadId: "t" }) } });
     const toggle = vi.fn();
-    unregister = registerDictationComposer(toggle);
+    unregister = registerDictationComposer(toggle, true);
     expect(toggle).not.toHaveBeenCalled();
+  });
+
+  it("keeps a pending take from a thread opened over the new task", () => {
+    requestDictation();
+    takeDictateLink(linked("NewTaskProject", { dictate: "1" }));
+    // A notification tap: the thread's focus effect runs before the container's state event.
+    const thread = vi.fn();
+    unregister = registerDictationComposer(thread, false);
+    fixture.onState?.({ data: { state: live("Thread", { threadId: "t" }) } });
+    unregister();
+    const draft = vi.fn();
+    unregister = registerDictationComposer(draft, true);
+    expect(thread).not.toHaveBeenCalled();
+    expect(draft).not.toHaveBeenCalled();
   });
 
   it("leaves other links alone", () => {
     const state = linked("NewTaskProject", { prompt: "x" });
     expect(takeDictateLink(state)).toBe(state);
     const toggle = vi.fn();
-    unregister = registerDictationComposer(toggle);
+    unregister = registerDictationComposer(toggle, true);
     expect(toggle).not.toHaveBeenCalled();
   });
 
   it("follows the native asks", async () => {
     const toggle = vi.fn();
-    unregister = registerDictationComposer(toggle);
+    unregister = registerDictationComposer(toggle, false);
     fixture.asks.push("new", "dictate", "other");
     fixture.onAsk?.();
     await vi.waitFor(() => expect(toggle).toHaveBeenCalledOnce());

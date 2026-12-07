@@ -50,10 +50,13 @@ export function settlePendingDictation(state: NavigationState | undefined): void
   if (route && !route.name.startsWith("NewTask") && !isDraftThreadRoute(route)) pending = false;
 }
 
-/** The focused composer's toggle, which also starts a pending take. Returns the unregister. */
-export function registerDictationComposer(toggle: () => void): () => void {
+/**
+ * The focused composer's toggle; a draft's also starts a pending take, which a thread opened over the new
+ * task (a notification tap) must not take before navigation settles. Returns the unregister.
+ */
+export function registerDictationComposer(toggle: () => void, draft: boolean): () => void {
   composer = toggle;
-  if (pending) {
+  if (pending && draft) {
     pending = false;
     toggle();
   }
@@ -66,14 +69,15 @@ export function registerDictationComposer(toggle: () => void): () => void {
 export function useDictationRequest(
   voice: { readonly state: VoiceInputState; start(): void; stop(): unknown },
   hidden: boolean,
+  draft: boolean,
 ): void {
   const recording = voice.state.phase === "recording";
   const { start, stop } = voice;
   useFocusEffect(
     useCallback(() => {
       if (hidden) return;
-      return registerDictationComposer(recording ? () => void stop() : start);
-    }, [hidden, recording, start, stop]),
+      return registerDictationComposer(recording ? () => void stop() : start, draft);
+    }, [hidden, draft, recording, start, stop]),
   );
 }
 
