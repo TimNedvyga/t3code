@@ -30,6 +30,9 @@ match the URL the server sees and pairing fails with "The environment credential
   the thread idle; a tap or a hardware Tab puts the text in the composer without sending. Follows the
   server's Labs setting `promptSuggestionsEnabled` (no mobile toggle). Suggestions live only in the
   server's memory, so threads whose last turn ended before the server started have none.
+- Lucide project icons, as in the web client: the glyph bare in the project's color (web's 600 / 400
+  shades by appearance; the rasterized thread-link chips use the -500 shade, one image for both),
+  drawn from `lucide`'s icon data with `react-native-svg`. An unknown name falls back to the monogram.
 
 ## Build
 
