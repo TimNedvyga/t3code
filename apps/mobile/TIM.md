@@ -27,13 +27,25 @@ relay. Design: `~/claude-memory/docs/t3pad/specs/2026-12-07-t3-mobile-stage2-des
   `com.respiregames.t3code`); a background push sets the badge, and a `clear` removes the thread's alerts
   and answers `/got`; on each return to the foreground the watcher's `/state` decides which alerts stay and
   the badge, and the app posts `/here` every minute (`/away` when it leaves). `ios/Shared/` (`Door.swift`,
-  `Watcher.swift`) is meant for the extensions too. expo-notifications stays the notification center's
+  `Watcher.swift`, `ThreadsActivity.swift`) is compiled into T3Widgets too. expo-notifications stays the notification center's
   delegate: a tap opens the alert's `body.deepLink` through upstream's handler, and a banner shows in
   the foreground unless that thread is on screen. `src/features/tim/threadNotifications.ts` tells the
   module which thread is on screen (one line in `App.tsx`): its alerts go at once and on each return.
 - `T3Notify` is T3Pad's `T3PadNotify` (copied): it makes an alert a communication notification with the
   project's lucide icon in its color, drawn from `tim-native/Lucide/` (`lucide.ttf` from `lucide-static`
   0.552.0, as T3Pad's; replace it in both repositories when T3 brings an icon the font lacks).
+- `T3Widgets` is T3Pad's `T3PadWidgets`: one Live Activity for all threads (`ThreadsLive.swift`: Lock Screen,
+  Dynamic Island, the watch's Smart Stack and CarPlay) and the widgets "T3 Counts", "T3 Threads" and "T3 Board"
+  (`ThreadsWidgets.swift`), which read the watcher's `/state` and `/board`. The app registers the push-to-start
+  token and each activity's update token (`start`, `activity`), the extension its widget token (`widgets`); the
+  watcher starts, updates and ends the activity and reloads the widgets, and the app reloads them on each return
+  to the foreground. A tap opens `t3code://threads/<env>/<thread>` (`Door.link`, each id encoded as the alerts'
+  `deepLink`). Upstream's relay-fed Live Activity (`AgentActivity`) stays inert.
+- The Board's key: `T3PadKey = $(T3PAD_KEY)` in `tim-native/T3Widgets/Info.plist`, taken from the environment at
+  xcodebuild time (T3Pad's `ship-mobile.sh` exports it from `~/.config/t3pad/board.key`), never committed. Built
+  without it, the Board says "Can't reach T3".
+- Copied from T3Pad `c157127`: `Shared/ThreadsActivity.swift`, `T3PadNotify/NotificationService.swift` and
+  `Lucide/` verbatim, `T3PadWidgets/ThreadsLive.swift` and `ThreadsWidgets.swift` with only the thread URLs changed.
 
 The app pairs directly with a T3 server by host and pairing token; the server's TLS certificate must be
 trusted by the device (no custom trust in the app). Enter the address with `https://`: a bare IP means
@@ -72,6 +84,7 @@ T3CODE_TIM_BUILD=1 EXPO_NO_GIT_STATUS=1 CI=1 npx expo prebuild --clean --platfor
 cd ios
 
 # Simulator: build/dd-sim/Build/Products/Release-iphonesimulator/T3.app
+export T3PAD_KEY=$(cat ~/.config/t3pad/board.key) # the Board's key: never in a file of this repository
 xcodebuild -workspace T3.xcworkspace -scheme T3 -configuration Release \
   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath build/dd-sim build
@@ -94,4 +107,8 @@ xcodebuild -workspace T3.xcworkspace -scheme T3 -configuration Release \
   on-device"), so `clear` is checked on a device. A simulator gets a real APNs token and registers it
   with the live watcher: remove its `devices.json` entries afterwards (T3Pad `docs/agents/push.md`).
 - T3Pad and T3 on one device share the vendor id (development builds): the watcher keys tokens by
-  (app, device).
+  (app, device). Each app with a start token gets its own Live Activity: with both installed the Lock
+  Screen shows two cards of the same threads and the Dynamic Island two minimal bubbles.
+- Simulator: unlike background pushes, the watcher's push-to-start does reach a simulator (sandbox): the
+  activity shows with "Allow Live Activities from T3?", and once allowed the app reports its update token
+  and updates arrive. Widget pushes to `com.respiregames.t3code.push-type.widgets` are accepted (200).
