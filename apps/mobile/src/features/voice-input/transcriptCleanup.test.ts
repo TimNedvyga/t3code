@@ -8,12 +8,13 @@ const mocks = vi.hoisted(() => ({
   alert: vi.fn(),
   write: vi.fn(),
   scope: true,
+  stored: null as string | null,
 }));
 vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.mock("expo/fetch", () => ({ fetch: mocks.fetch }));
 vi.mock("expo-file-system", () => ({ Paths: { document: "file:///app/" }, File: vi.fn() }));
 vi.mock("expo-secure-store", () => ({
-  getItemAsync: async () => null,
+  getItemAsync: async () => mocks.stored,
   setItem: mocks.write,
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 6,
 }));
@@ -57,11 +58,11 @@ import { createVoiceInputTarget, VoiceInputSession } from "./voiceInputSession";
 
 const mac = EnvironmentId.make("mac");
 
-function dictate(draft: { text: string; start: number }) {
+function dictate(draft: { text: string; start: number }, cleanup = createTranscriptCleanup) {
   const phases: string[] = [];
   const commits: string[] = [];
   const session: VoiceInputSession = new VoiceInputSession({
-    ...createTranscriptCleanup(() => session.environmentId),
+    ...cleanup(() => session.environmentId),
     recorder: {
       uri: "file:///voice.m4a",
       prepareToRecordAsync: async () => {},
@@ -110,6 +111,16 @@ it("leaves the transcript alone until cleanup is turned on", async () => {
     commits: ["um send it"],
   });
   expect(mocks.fetch).not.toHaveBeenCalled();
+});
+
+it("applies the stored choice to the first take after launch", async () => {
+  vi.resetModules();
+  mocks.stored = "on";
+  const { createTranscriptCleanup: coldStart } = await import("./transcriptCleanup");
+  mocks.fetch.mockResolvedValueOnce(Response.json({ text: "Send it." }));
+
+  expect((await dictate({ text: "", start: 0 }, coldStart)).commits).toEqual(["Send it."]);
+  mocks.stored = null;
 });
 
 it("sends the transcript and nearby draft to the draft's environment", async () => {

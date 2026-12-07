@@ -13,7 +13,7 @@ import {
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { Atom, AsyncResult } from "effect/reactivity";
+import { Atom, AsyncResult, AtomRegistry } from "effect/reactivity";
 import * as SecureStore from "expo-secure-store";
 
 import * as Dialog from "../../components/ui/Dialog";
@@ -79,29 +79,20 @@ export function createTranscriptCleanup(
   getEnvironmentId: () => EnvironmentId | null,
 ): Pick<VoiceInputControllerDependencies, "postProcess" | "onPostProcessingError"> {
   const enabled = () => appAtomRegistry.get(transcriptCleanupAtom);
+  const loaded = Effect.runPromise(AtomRegistry.getResult(appAtomRegistry, stored));
   return {
-    postProcess: (transcript, { signal, draft }) => {
+    postProcess: (transcript, options) => {
       const environmentId = getEnvironmentId();
-      if (!enabled() || environmentId === null) return null;
-      const prepared = appAtomRegistry.get(cleanupConnectionAtom(environmentId));
-      if (!prepared)
-        return Promise.reject(
-          new Error(m(msg("The draft's environment is unavailable for transcript cleanup."))),
+      if (environmentId === null) return null;
+      // A take that ends before the stored choice has loaded waits for it instead of skipping cleanup.
+      if (
+        appAtomRegistry.get(chosen) === undefined &&
+        AsyncResult.isInitial(appAtomRegistry.get(stored))
+      )
+        return loaded.then(() =>
+          enabled() ? clean(environmentId, transcript, options) : transcript,
         );
-      return runSpeech(
-        postProcessEnvironmentTranscript(
-          prepared,
-          transcript,
-          cleanupContext(draft),
-          {
-            speechCustomWords: DEFAULT_CLIENT_SETTINGS.speechCustomWords,
-            speechPostProcessingPrompt: DEFAULT_CLIENT_SETTINGS.speechPostProcessingPrompt,
-          },
-          enabled,
-        ),
-        signal,
-        enabled,
-      ).then((result) => result.text);
+      return enabled() ? clean(environmentId, transcript, options) : null;
     },
     onPostProcessingError: (error) => {
       const added = m(msg("The original transcript was added."));
@@ -109,4 +100,30 @@ export function createTranscriptCleanup(
       Dialog.alert(m(msg("Transcript cleanup failed")), detail ? `${detail} ${added}` : added);
     },
   };
+
+  function clean(
+    environmentId: EnvironmentId,
+    transcript: string,
+    { signal, draft }: { readonly signal: AbortSignal; readonly draft: VoiceDraftSnapshot },
+  ) {
+    const prepared = appAtomRegistry.get(cleanupConnectionAtom(environmentId));
+    if (!prepared)
+      return Promise.reject(
+        new Error(m(msg("The draft's environment is unavailable for transcript cleanup."))),
+      );
+    return runSpeech(
+      postProcessEnvironmentTranscript(
+        prepared,
+        transcript,
+        cleanupContext(draft),
+        {
+          speechCustomWords: DEFAULT_CLIENT_SETTINGS.speechCustomWords,
+          speechPostProcessingPrompt: DEFAULT_CLIENT_SETTINGS.speechPostProcessingPrompt,
+        },
+        enabled,
+      ),
+      signal,
+      enabled,
+    ).then((result) => result.text);
+  }
 }
