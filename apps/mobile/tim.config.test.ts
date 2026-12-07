@@ -20,6 +20,7 @@ it("keeps the relay, Clerk and EAS off whatever the environment sets", () => {
     extra: {
       appVariant: "production",
       timBuild: true,
+      macSettingsUrl: "https://192.168.1.84:3775/",
       relay: { url: null },
       clerk: { publishableKey: null, jwtTemplate: null },
     },

@@ -4,6 +4,8 @@ import { IOSConfig, withEntitlementsPlist } from "expo/config-plugins";
 // Tim's fork build (T3CODE_TIM_BUILD=1): own identity and team, no T3 Connect, Clerk or OTA. See TIM.md.
 const BUNDLE_ID = "com.respiregames.t3code";
 const TEAM_ID = "A2LS3PGF58";
+// T3Pad's door serves the Mac's client settings here, minus per-device keys.
+const MAC_SETTINGS_URL = "https://192.168.1.84:3775/";
 
 type Plugin = NonNullable<ExpoConfig["plugins"]>[number];
 const pluginName = (plugin: Plugin) => (Array.isArray(plugin) ? plugin[0] : plugin);
@@ -55,6 +57,7 @@ export function withTimBuild(config: ExpoConfig): ExpoConfig {
     extra: {
       ...extra,
       timBuild: true,
+      macSettingsUrl: MAC_SETTINGS_URL,
       relay: { url: null },
       clerk: { publishableKey: null, jwtTemplate: null },
     },
