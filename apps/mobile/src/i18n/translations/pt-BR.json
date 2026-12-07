@@ -13538,5 +13538,9 @@
   "1db011556ef33d67": "A transcrição original foi adicionada.",
   "6efe47ed9a984825": "Falha ao limpar a transcrição",
   "bcf43ae7b6c16ae5": "Limpando…",
-  "6d1165b931746846": "Pular"
+  "6d1165b931746846": "Pular",
+  "c716a0b38fd76f68": "Mac inacessível. As configurações nunca foram sincronizadas.",
+  "e2ec7e8b8d8dff8f": ["Mac inacessível. Última sincronização das configurações: ", ["time"]],
+  "d7b83c20ac7fa6fc": "Sincronizando configurações do Mac…",
+  "a5769209a7a48c55": ["Configurações sincronizadas do Mac: ", ["time"]]
 }

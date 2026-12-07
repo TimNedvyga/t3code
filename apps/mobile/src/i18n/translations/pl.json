@@ -14603,5 +14603,12 @@
   "1db011556ef33d67": "Oryginalna transkrypcja została dodana.",
   "6efe47ed9a984825": "Czyszczenie transkrypcji nie powiodło się",
   "bcf43ae7b6c16ae5": "Czyszczenie…",
-  "6d1165b931746846": "Pomiń"
+  "6d1165b931746846": "Pomiń",
+  "c716a0b38fd76f68": "Nie można połączyć się z Makiem. Ustawienia nigdy nie zostały zsynchronizowane.",
+  "e2ec7e8b8d8dff8f": [
+    "Nie można połączyć się z Makiem. Ostatnia synchronizacja ustawień: ",
+    ["time"]
+  ],
+  "d7b83c20ac7fa6fc": "Synchronizowanie ustawień z Maka…",
+  "a5769209a7a48c55": ["Ustawienia zsynchronizowane z Maka: ", ["time"]]
 }

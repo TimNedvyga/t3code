@@ -13408,5 +13408,9 @@
   "1db011556ef33d67": "Den ursprungliga transkriptionen lades till.",
   "6efe47ed9a984825": "Det gick inte att städa transkriptionen",
   "bcf43ae7b6c16ae5": "Städar upp…",
-  "6d1165b931746846": "Hoppa över"
+  "6d1165b931746846": "Hoppa över",
+  "c716a0b38fd76f68": "Macen kunde inte nås. Inställningarna har aldrig synkats.",
+  "e2ec7e8b8d8dff8f": ["Macen kunde inte nås. Inställningarna synkades senast: ", ["time"]],
+  "d7b83c20ac7fa6fc": "Synkar inställningar från Macen…",
+  "a5769209a7a48c55": ["Inställningar synkade från Macen: ", ["time"]]
 }

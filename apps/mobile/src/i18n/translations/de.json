@@ -13588,5 +13588,9 @@
   "1db011556ef33d67": "Das ursprüngliche Transkript wurde eingefügt.",
   "6efe47ed9a984825": "Transkriptbereinigung fehlgeschlagen",
   "bcf43ae7b6c16ae5": "Wird bereinigt…",
-  "6d1165b931746846": "Überspringen"
+  "6d1165b931746846": "Überspringen",
+  "c716a0b38fd76f68": "Mac nicht erreicht. Einstellungen wurden noch nie synchronisiert.",
+  "e2ec7e8b8d8dff8f": ["Mac nicht erreicht. Einstellungen zuletzt synchronisiert: ", ["time"]],
+  "d7b83c20ac7fa6fc": "Einstellungen werden vom Mac synchronisiert…",
+  "a5769209a7a48c55": ["Einstellungen vom Mac synchronisiert: ", ["time"]]
 }

@@ -13335,5 +13335,9 @@
   "1db011556ef33d67": "The original transcript was added.",
   "6efe47ed9a984825": "Transcript cleanup failed",
   "bcf43ae7b6c16ae5": "Cleaning up…",
-  "6d1165b931746846": "Skip"
+  "6d1165b931746846": "Skip",
+  "c716a0b38fd76f68": "Mac not reached. Settings were never synced.",
+  "e2ec7e8b8d8dff8f": ["Mac not reached. Settings last synced: ", ["time"]],
+  "d7b83c20ac7fa6fc": "Syncing settings from the Mac…",
+  "a5769209a7a48c55": ["Settings synced from the Mac: ", ["time"]]
 }

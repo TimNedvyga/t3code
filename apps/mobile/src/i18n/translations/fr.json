@@ -13595,5 +13595,9 @@
   "1db011556ef33d67": "La transcription d’origine a été ajoutée.",
   "6efe47ed9a984825": "Échec du nettoyage de la transcription",
   "bcf43ae7b6c16ae5": "Nettoyage…",
-  "6d1165b931746846": "Ignorer"
+  "6d1165b931746846": "Ignorer",
+  "c716a0b38fd76f68": "Mac injoignable. Les réglages n’ont jamais été synchronisés.",
+  "e2ec7e8b8d8dff8f": ["Mac injoignable. Dernière synchronisation des réglages : ", ["time"]],
+  "d7b83c20ac7fa6fc": "Synchronisation des réglages depuis le Mac…",
+  "a5769209a7a48c55": ["Réglages synchronisés depuis le Mac : ", ["time"]]
 }

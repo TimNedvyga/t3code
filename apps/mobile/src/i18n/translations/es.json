@@ -13550,5 +13550,12 @@
   "1db011556ef33d67": "Se añadió la transcripción original.",
   "6efe47ed9a984825": "Falló la limpieza de la transcripción",
   "bcf43ae7b6c16ae5": "Limpiando…",
-  "6d1165b931746846": "Omitir"
+  "6d1165b931746846": "Omitir",
+  "c716a0b38fd76f68": "No se pudo conectar con el Mac. Los ajustes nunca se sincronizaron.",
+  "e2ec7e8b8d8dff8f": [
+    "No se pudo conectar con el Mac. Última sincronización de ajustes: ",
+    ["time"]
+  ],
+  "d7b83c20ac7fa6fc": "Sincronizando ajustes desde el Mac…",
+  "a5769209a7a48c55": ["Ajustes sincronizados desde el Mac: ", ["time"]]
 }
