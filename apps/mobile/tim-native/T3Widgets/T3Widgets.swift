@@ -5,5 +5,8 @@ import WidgetKit
 struct T3Widgets: WidgetBundle {
     var body: some Widget {
         ThreadsLive()
+        CountsWidget()
+        ThreadsWidget()
+        BoardWidget()
     }
 }

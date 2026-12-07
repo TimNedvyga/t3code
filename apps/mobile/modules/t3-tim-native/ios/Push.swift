@@ -1,6 +1,7 @@
 import ActivityKit
 import UIKit
 import UserNotifications
+import WidgetKit
 
 // T3Pad's Push.swift: the watcher's alerts carry the thread id as their thread identifier; it runs the one Live Activity.
 @MainActor
@@ -36,6 +37,12 @@ enum Push {
   }
 
   private struct State: Decodable { struct Counts: Decodable { let waiting: Int }; let notified: [String]; let counts: Counts }
+
+  // On every return to the foreground.
+  static func sync() async {
+    WidgetCenter.shared.reloadAllTimelines()  // asked in the foreground: not counted in the widgets' budget
+    await settle()
+  }
 
   // Background pushes can be late or dropped, and iOS keeps only the last one it holds back: the watcher's list wins.
   static func settle() async {
