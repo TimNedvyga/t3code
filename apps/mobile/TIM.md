@@ -17,11 +17,13 @@ relay, and its intents, quick actions and Pencil squeeze. Design: `~/claude-memo
   notification service) and `T3Widgets` (`com.respiregames.t3code.widgets`, widgets and Live Activity),
   iOS 26, both in the App Group. Their sources stay in `tim-native/<Target>/` (with each target's
   `Info.plist` and entitlements) and are referenced from the Xcode project: a Swift edit needs no
-  prebuild, a new file does (`fingerprint.config.js` hashes the file list, so `ship-mobile.sh` runs it).
+  prebuild, a new file does (`fingerprint.config.js` hashes the file list when `T3CODE_TIM_BUILD=1` is in the
+  environment, so `ship-mobile.sh` runs it).
 - The app gets `aps-environment` (always `development`: device builds, Release included, are signed for
   development, so their tokens are sandbox), communication notifications, the Live Activity keys and the
   `remote-notification` background mode.
-- `modules/t3-tim-native` (local Expo module, iOS; acts only when Info.plist `T3TimBuild` is true) is
+- `modules/t3-tim-native` (local Expo module, iOS; autolinked into every build, upstream's too, by choice: it
+  acts only when Info.plist `T3TimBuild` is true, and a conditional link would need its own config) is
   T3Pad's `Push.swift` and `Watcher.swift`: at launch it asks for notification permission and registers
   the device token with the watcher (`https://192.168.1.84:3776/register`, `app` =
   `com.respiregames.t3code`); a background push sets the badge, and a `clear` removes the thread's alerts

@@ -13,10 +13,14 @@ if (!majorVersion) {
 }
 
 // Tim's build: withTimNative references these files from the Xcode project, so a new one needs a prebuild.
-const timNativeFiles = fs
-  .readdirSync(path.join(__dirname, "tim-native"), { recursive: true, encoding: "utf8" })
-  .filter((file) => !path.basename(file).startsWith("."))
-  .sort();
+// Only the env switch counts here (ship-mobile.sh sets it), not `.env.local`.
+const timNativeFiles =
+  process.env.T3CODE_TIM_BUILD === "1"
+    ? fs
+        .readdirSync(path.join(__dirname, "tim-native"), { recursive: true, encoding: "utf8" })
+        .filter((file) => !path.basename(file).startsWith("."))
+        .sort()
+    : null;
 
 module.exports = {
   nativeModuleSourceType: "files",
@@ -28,6 +32,8 @@ module.exports = {
       filePath: "../../native/apple-speech/AppleSpeechEngine.swift",
       reasons: ["appleSpeech"],
     },
-    { type: "contents", id: "timNativeFiles", contents: timNativeFiles.join("\n") },
+    ...(timNativeFiles
+      ? [{ type: "contents", id: "timNativeFiles", contents: timNativeFiles.join("\n") }]
+      : []),
   ],
 };
