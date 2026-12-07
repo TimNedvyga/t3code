@@ -14,7 +14,12 @@ const EMBED_PHASE = "Embed Foundation Extensions";
 // each. A target's Info.plist and entitlements are in tim-native/<name>.
 const EXTENSIONS = [
   { name: "T3Notify", suffix: "notify", folders: ["tim-native/T3Notify", "tim-native/Lucide"] },
-  { name: "T3Widgets", suffix: "widgets", folders: ["tim-native/T3Widgets"] },
+  {
+    name: "T3Widgets",
+    suffix: "widgets",
+    // Shared: the activity's type and the watcher's address, also compiled into the app by the module's pod.
+    folders: ["tim-native/T3Widgets", "tim-native/Lucide", "modules/t3-tim-native/ios/Shared"],
+  },
 ];
 const FILE_TYPES = {
   ".swift": "sourcecode.swift",

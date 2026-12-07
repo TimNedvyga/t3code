@@ -2,8 +2,8 @@ import ExpoModulesCore
 import UIKit
 import UserNotifications
 
-// Tim's build only (Info.plist T3TimBuild): alerts, clears and the badge from T3Pad's push watcher. expo-notifications stays
-// the notification center's delegate, so taps and foreground banners are upstream's.
+// Tim's build only (Info.plist T3TimBuild): alerts, clears, the badge and the Live Activity from T3Pad's push watcher.
+// expo-notifications stays the notification center's delegate, so taps and foreground banners are upstream's.
 public final class T3TimNativeSubscriber: ExpoAppDelegateSubscriber {
   private static let on = Bundle.main.object(forInfoDictionaryKey: "T3TimBuild") as? Bool == true
   private var here: Task<Void, Never>?
