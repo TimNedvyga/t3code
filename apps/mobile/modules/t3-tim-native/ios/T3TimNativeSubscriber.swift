@@ -54,6 +54,7 @@ public final class T3TimNativeSubscriber: ExpoAppDelegateSubscriber {
 
   public func applicationDidBecomeActive(_ application: UIApplication) {
     guard Self.on else { return }
+    Squeeze.attach()
     Task { @MainActor in
       await Push.sync()
       if let thread = Push.onScreen { await Push.remove(thread: thread) }
