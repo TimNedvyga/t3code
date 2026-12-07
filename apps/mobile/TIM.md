@@ -12,6 +12,12 @@ trusted by the device (no custom trust in the app). Enter the address with `http
 `http`. A TLS proxy in front of T3 must send `X-Forwarded-Proto: https`, or the app's DPoP proofs do not
 match the URL the server sees and pairing fails with "The environment credential is invalid".
 
+## Added over upstream
+
+- Dictation clean-up, as in the web client: Settings → Voice → Cleanup (per device, off by default, asks
+  once). Each take, from on-device or server transcription, goes to the draft's environment's
+  `/api/voice/post-process` (needs `orchestration:operate`); a failure keeps the raw text and alerts.
+
 ## Build
 
 From `apps/mobile`. Release builds embed the JS bundle, so no Metro.
