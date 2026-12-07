@@ -836,6 +836,8 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
               props.activeThreadBusy ||
               queuedEdit !== null ||
               isSubmissionLocked ||
+              sendBlockedReason !== null ||
+              modelUnavailable ||
               isVoiceInputPresented
             }
             focused={isFocused}
