@@ -17,6 +17,15 @@ match the URL the server sees and pairing fails with "The environment credential
 - Dictation clean-up, as in the web client: Settings → Voice → Cleanup (per device, off by default, asks
   once). Each take, from on-device or server transcription, goes to the draft's environment's
   `/api/voice/post-process` (needs `orchestration:operate`); a failure keeps the raw text and alerts.
+- The Mac's client settings, one way: at launch and on each return to the foreground the app fetches
+  them from T3Pad's door (`extra.macSettingsUrl` in `tim.config.ts`, `https://192.168.1.84:3775/`,
+  per-device keys left out), 3 s timeout; no answer keeps the last copy (`mac-client-settings.json` in
+  the app's documents). Settings → Voice → Cleanup says when they last synced. Dictation takes the
+  Mac's language, translation, personal dictionary, filler-word and silence filtering, clean-up prompt
+  and correction cue, plus the environment's project dictionary and the project's name, as the web
+  client does. Each sync overwrites the mobile preferences that mean the same: language, follow-up
+  behavior, tool call visibility, math rendering, working shelf, project grouping. Nothing goes back.
+  The clean-up consent stays per device: the desktop keeps it outside `client-settings.json`.
 - Prompt suggestions, as in the web client: a chip above the thread composer while it is empty and
   the thread idle; a tap or a hardware Tab puts the text in the composer without sending. Follows the
   server's Labs setting `promptSuggestionsEnabled` (no mobile toggle). Suggestions live only in the
