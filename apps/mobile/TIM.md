@@ -21,6 +21,19 @@ relay. Design: `~/claude-memory/docs/t3pad/specs/2026-12-07-t3-mobile-stage2-des
 - The app gets `aps-environment` (always `development`: device builds, Release included, are signed for
   development, so their tokens are sandbox), communication notifications, the Live Activity keys and the
   `remote-notification` background mode.
+- `modules/t3-tim-native` (local Expo module, iOS; acts only when Info.plist `T3TimBuild` is true) is
+  T3Pad's `Push.swift` and `Watcher.swift`: at launch it asks for notification permission and registers
+  the device token with the watcher (`https://192.168.1.84:3776/register`, `app` =
+  `com.respiregames.t3code`); a background push sets the badge, and a `clear` removes the thread's alerts
+  and answers `/got`; on each return to the foreground the watcher's `/state` decides which alerts stay and
+  the badge, and the app posts `/here` every minute (`/away` when it leaves). `ios/Shared/` (`Door.swift`,
+  `Watcher.swift`) is meant for the extensions too. expo-notifications stays the notification center's
+  delegate: a tap opens the alert's `body.deepLink` through upstream's handler, and a banner shows in
+  the foreground unless that thread is on screen. `src/features/tim/threadNotifications.ts` tells the
+  module which thread is on screen (one line in `App.tsx`): its alerts go at once and on each return.
+- `T3Notify` is T3Pad's `T3PadNotify` (copied): it makes an alert a communication notification with the
+  project's lucide icon in its color, drawn from `tim-native/Lucide/` (`lucide.ttf` from `lucide-static`
+  0.552.0, as T3Pad's; replace it in both repositories when T3 brings an icon the font lacks).
 
 The app pairs directly with a T3 server by host and pairing token; the server's TLS certificate must be
 trusted by the device (no custom trust in the app). Enter the address with `https://`: a bare IP means
@@ -75,3 +88,10 @@ xcodebuild -workspace T3.xcworkspace -scheme T3 -configuration Release \
   locale above so its `pod install` succeeds.
 - Expo sets the signing team before expo-sharing adds its target; `tim.config.ts` sets it again after.
 - New App IDs or profiles fail with "No Accounts" while the Mac's screen is locked, `caffeinate` or not.
+- Simulator: `xcrun simctl push` shows the watcher's alerts (build them with `notification()` in T3Pad's
+  `door/push.py`) and a tap opens the thread, but the alert keeps the app's icon (T3Pad's too: no
+  communication look there), and a `content-available` push never reaches the app ("only supported
+  on-device"), so `clear` is checked on a device. A simulator gets a real APNs token and registers it
+  with the live watcher: remove its `devices.json` entries afterwards (T3Pad `docs/agents/push.md`).
+- T3Pad and T3 on one device share the vendor id (development builds): the watcher keys tokens by
+  (app, device).
