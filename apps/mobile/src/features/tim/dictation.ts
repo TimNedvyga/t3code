@@ -22,16 +22,18 @@ const native = Constants.expoConfig?.extra?.timBuild
   : null;
 
 let pending = false; // a take for the next composer on screen
+let asked = false; // the next `?dictate` link is ours: another app's link must not turn the microphone on
 let composer: (() => void) | null = null; // toggles the take of the focused composer
 let link: (href: string) => void = () => {};
 
 /** T3Pad's dictation: toggles a take in the composer on screen; with none, a new task's composer starts one. */
 export function requestDictation(): void {
-  if (composer) composer();
-  else link(DICTATE_HREF);
+  if (composer) return composer();
+  asked = true;
+  link(DICTATE_HREF);
 }
 
-/** `new?dictate=1` drops its param as it arrives; the take starts once the new task's composer shows. */
+/** `new?dictate=1` drops its param as it arrives; ours starts a take once the new task's composer shows. */
 export function takeDictateLink(
   state: PartialState<NavigationState> | undefined,
 ): PartialState<NavigationState> | undefined {
@@ -39,7 +41,8 @@ export function takeDictateLink(
     | Readonly<Record<string, unknown>>
     | undefined;
   if (params?.dictate === undefined) return state;
-  pending = true;
+  pending = asked;
+  asked = false;
   const { dictate: _, ...rest } = params;
   return updateLinkedRoute(state, NEW_TASK_ROUTES, (route) => ({ ...route, params: rest }));
 }

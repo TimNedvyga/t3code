@@ -76,6 +76,7 @@ describe("dictation", () => {
   });
 
   it("drops a pending take when the new task is left", () => {
+    requestDictation();
     takeDictateLink(linked("NewTaskProject", { dictate: "1" }));
     fixture.onState?.({ data: { state: live("Thread", { threadId: "t" }) } });
     const toggle = vi.fn();
@@ -95,6 +96,14 @@ describe("dictation", () => {
     unregister = registerDictationComposer(draft, true);
     expect(thread).not.toHaveBeenCalled();
     expect(draft).not.toHaveBeenCalled();
+  });
+
+  it("starts no take from a link it did not open", () => {
+    const state = takeDictateLink(linked("NewTaskProject", { dictate: "1" }));
+    expect(state?.routes[1]?.params).toEqual({});
+    const toggle = vi.fn();
+    unregister = registerDictationComposer(toggle, true);
+    expect(toggle).not.toHaveBeenCalled();
   });
 
   it("leaves other links alone", () => {

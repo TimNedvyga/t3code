@@ -49,9 +49,10 @@ relay, and its intents, quick actions and Pencil squeeze. Design: `~/claude-memo
   before JS runs. `src/features/tim/dictation.ts` (`installTimAsks`, one line in `App.tsx`): "new" opens New task;
   "dictate" and the squeeze call `requestDictation()`, as T3Pad: the composer on screen toggles its take (start,
   or stop and transcribe); with none (a cold start too), New task opens and the take starts in the composer of
-  the draft the project picker opens. `t3code://new?dictate=1` does the latter directly (`takeDictateLink` in
-  `getAppStateFromPath`). `useDictationRequest` (one line in `ThreadComposer`) registers the focused composer;
-  a pending take is dropped once navigation leaves the new task's screens.
+  the draft the project picker opens, through `/new?dictate=1` (`takeDictateLink` in `getAppStateFromPath`).
+  Only a link `requestDictation()` opened itself starts a take: `t3code://new?dictate=1` from outside just
+  opens New task. `useDictationRequest` (one line in `ThreadComposer`) registers the focused composer; only a
+  draft's composer takes a pending take, which is dropped once navigation leaves the new task's screens.
 - The Board's key: `T3PadKey = $(T3PAD_KEY)` in `tim-native/T3Widgets/Info.plist`, taken from the environment at
   xcodebuild time (T3Pad's `ship-mobile.sh` exports it from `~/.config/t3pad/board.key`), never committed. Built
   without it, the Board says "Can't reach T3".
