@@ -17,6 +17,10 @@ match the URL the server sees and pairing fails with "The environment credential
 - Dictation clean-up, as in the web client: Settings → Voice → Cleanup (per device, off by default, asks
   once). Each take, from on-device or server transcription, goes to the draft's environment's
   `/api/voice/post-process` (needs `orchestration:operate`); a failure keeps the raw text and alerts.
+- Prompt suggestions, as in the web client: a chip above the thread composer while it is empty and
+  the thread idle; a tap or a hardware Tab puts the text in the composer without sending. Follows the
+  server's Labs setting `promptSuggestionsEnabled` (no mobile toggle). Suggestions live only in the
+  server's memory, so threads whose last turn ended before the server started have none.
 
 ## Build
 
