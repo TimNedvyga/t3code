@@ -24,6 +24,7 @@ import {
   type VoiceTranscriber,
 } from "@t3tools/client-runtime/voice-input";
 import { createLazyVoiceRecorder } from "./lazyVoiceRecorder";
+import { createTranscriptCleanup } from "./transcriptCleanup";
 import { VOICE_WAVEFORM_SAMPLE_COUNT } from "./voiceInputMetering";
 import { VoiceInputSession } from "./voiceInputSession";
 import { createVoiceRecordingPermission } from "./voiceRecordingPermission";
@@ -119,6 +120,7 @@ export const voiceInputAtom = Atom.make((get) => {
     },
   });
   const session: VoiceInputSession = new VoiceInputSession({
+    ...createTranscriptCleanup(() => session.environmentId),
     recorder,
     getTranscriber: () => {
       const route = registry.get(voiceRouteAtom);

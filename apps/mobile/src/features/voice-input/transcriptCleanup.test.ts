@@ -1,0 +1,149 @@
+import { EnvironmentId } from "@t3tools/contracts";
+import { Atom } from "effect/reactivity";
+import { beforeEach, expect, it, vi } from "vite-plus/test";
+import { resetVoiceInputGlobalsForTests } from "../../../../../packages/client-runtime/src/voice-input/controller";
+
+const mocks = vi.hoisted(() => ({
+  fetch: vi.fn<typeof fetch>(),
+  alert: vi.fn(),
+  write: vi.fn(),
+  scope: true,
+}));
+vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
+vi.mock("expo/fetch", () => ({ fetch: mocks.fetch }));
+vi.mock("expo-file-system", () => ({ Paths: { document: "file:///app/" }, File: vi.fn() }));
+vi.mock("expo-secure-store", () => ({
+  getItemAsync: async () => null,
+  setItem: mocks.write,
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 6,
+}));
+vi.mock("../../lib/uuid", () => ({ uuidv4: () => "test-grant" }));
+vi.mock("../../components/ui/Dialog", () => ({ alert: mocks.alert }));
+vi.mock("../../lib/protectedData", () => ({ whenProtectedDataAvailable: async () => {} }));
+vi.mock("../../connection/runtime", async () => ({
+  connectionAtomRuntime: Atom.runtime((await import("effect/http")).FetchHttpClient.layer),
+}));
+vi.mock("../../state/presentation", () => ({
+  environmentPresentations: {
+    presentationAtom: Atom.family((_id: string) =>
+      Atom.make({
+        connection: { phase: "connected" },
+        serverConfig: { environment: { capabilities: { voiceTranscription: true } } },
+      }),
+    ),
+  },
+}));
+vi.mock("../../state/session", async () => {
+  const Option = await import("effect/Option");
+  return {
+    environmentSession: {
+      preparedConnectionValueAtom: Atom.family((environmentId: string) =>
+        Atom.make(
+          Option.some({
+            environmentId,
+            httpBaseUrl: `https://${environmentId}.test`,
+            httpAuthorization: { _tag: "Bearer", token: "fixture" },
+          }),
+        ),
+      ),
+      sessionStateAtom: Atom.family((_id: string) => Atom.make(true)),
+    },
+    sessionHasScope: () => mocks.scope,
+  };
+});
+
+import { chooseTranscriptCleanup, createTranscriptCleanup } from "./transcriptCleanup";
+import { createVoiceInputTarget, VoiceInputSession } from "./voiceInputSession";
+
+const mac = EnvironmentId.make("mac");
+
+function dictate(draft: { text: string; start: number }) {
+  const phases: string[] = [];
+  const commits: string[] = [];
+  const session: VoiceInputSession = new VoiceInputSession({
+    ...createTranscriptCleanup(() => session.environmentId),
+    recorder: {
+      uri: "file:///voice.m4a",
+      prepareToRecordAsync: async () => {},
+      record: () => {},
+      stop: async () => {},
+    },
+    getTranscriber: () => ({
+      prepare: async () => ({ locale: "en-US", transcribe: async () => "um send it" }),
+    }),
+    requestPermission: async () => ({ granted: true, canAskAgain: true }),
+    configureRecording: async () => {},
+    releaseRecording: async () => {},
+    deleteRecording: () => {},
+    sampleRecording: () => null,
+    publishAudioLevels: () => {},
+    keepAwake: () => () => {},
+  });
+  session.subscribe(() => phases.push(session.getSnapshot().state.phase));
+  const run = async () => {
+    await session.start({
+      ...createVoiceInputTarget(
+        "thread",
+        () => draft.text,
+        (text) => commits.push(text),
+        { start: draft.start, end: draft.start },
+      ),
+      environmentId: mac,
+    });
+    await session.controller.stop();
+    return { phases: [...new Set(phases)], commits };
+  };
+  return run();
+}
+
+beforeEach(() => {
+  resetVoiceInputGlobalsForTests();
+  mocks.fetch.mockReset();
+  mocks.alert.mockReset();
+  mocks.scope = true;
+  chooseTranscriptCleanup(false);
+});
+
+it("leaves the transcript alone until cleanup is turned on", async () => {
+  expect(await dictate({ text: "", start: 0 })).toEqual({
+    phases: ["preparing", "recording", "transcribing", "idle"],
+    commits: ["um send it"],
+  });
+  expect(mocks.fetch).not.toHaveBeenCalled();
+});
+
+it("sends the transcript and nearby draft to the draft's environment", async () => {
+  chooseTranscriptCleanup(true);
+  mocks.fetch.mockResolvedValueOnce(Response.json({ text: "Send it." }));
+  const before = "x".repeat(2_000);
+  const result = await dictate({ text: `${before} `, start: before.length + 1 });
+
+  expect(result).toEqual({
+    phases: ["preparing", "recording", "transcribing", "post-processing", "idle"],
+    commits: [`${before} Send it.`],
+  });
+  const [url, init] = mocks.fetch.mock.lastCall!;
+  expect(new URL(String(url)).toString()).toBe("https://mac.test/api/voice/post-process");
+  const body = JSON.parse(String(init?.body));
+  expect(body.transcript).toBe("um send it");
+  expect(body.draft.selection).toEqual({ start: 1_024, end: 1_024 });
+  expect(body.draft.text).toHaveLength(1_024);
+});
+
+it.each([
+  [
+    "the server fails",
+    () => mocks.fetch.mockResolvedValueOnce(new Response(null, { status: 500 })),
+  ],
+  ["the session cannot operate the environment", () => (mocks.scope = false)],
+])("keeps the raw transcript and alerts when %s", async (_case, arrange) => {
+  chooseTranscriptCleanup(true);
+  arrange();
+  const result = await dictate({ text: "", start: 0 });
+
+  expect(result.commits).toEqual(["um send it"]);
+  expect(mocks.alert).toHaveBeenCalledWith(
+    "Transcript cleanup failed",
+    expect.stringContaining("The original transcript was added."),
+  );
+});

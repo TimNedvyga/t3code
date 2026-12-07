@@ -13396,5 +13396,16 @@
         "other": ["Försökte kontrollera MCP-servrar ", ["count"], " gånger"]
       }
     ]
-  ]
+  ],
+  "b0f805eef23c03d4": "Could not save cleanup choice",
+  "9672487a555c8e95": "Rensning",
+  "745975a3581da25c": "Rensa transkriptioner",
+  "5d9225bd1bc83965": "Av som standard. Skickar transkriptionen och närliggande utkasttext, aldrig ljud, till rensningsmodellen.",
+  "77b98934f11dc14a": "Clean up transcripts?",
+  "7698955f55003fda": "After each take, the transcript and nearby draft text are sent to the thread’s environment, which runs its cleanup model. Audio is never sent for cleanup.",
+  "e0ba31a8b02bd1a8": "Aktivera",
+  "1b97c33e42a717f1": "Utkastets miljö är inte tillgänglig för att städa transkriptionen.",
+  "1db011556ef33d67": "Den ursprungliga transkriptionen lades till.",
+  "6efe47ed9a984825": "Det gick inte att städa transkriptionen",
+  "bcf43ae7b6c16ae5": "Städar upp…"
 }

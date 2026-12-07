@@ -34,6 +34,7 @@ import {
 } from "../voice-input/voiceDestination";
 import { LocalModelChoice } from "./VoiceModelSection";
 import { CloudVoiceChoice } from "./CloudVoiceSection";
+import { TranscriptCleanupSection } from "./TranscriptCleanupSection";
 import type { VoiceGrant } from "../voice-input/voiceGrantStorage";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { ThreadSwipeable } from "../home/thread-swipe-actions";
@@ -337,6 +338,7 @@ export function SettingsVoiceRouteScreen() {
             }
           />
         ) : null}
+        {environments.length > 0 ? <TranscriptCleanupSection /> : null}
         {!grant && transcriber === null ? (
           <Text className="px-2 text-sm text-foreground-muted">{m(UNAVAILABLE_EXPLANATION)}</Text>
         ) : null}

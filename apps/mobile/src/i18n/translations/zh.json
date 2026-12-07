@@ -12408,5 +12408,16 @@
         "other": ["尝试检查 MCP 服务器 ", ["count"], " 次"]
       }
     ]
-  ]
+  ],
+  "b0f805eef23c03d4": "Could not save cleanup choice",
+  "9672487a555c8e95": "清理",
+  "745975a3581da25c": "整理转写文本",
+  "5d9225bd1bc83965": "默认关闭。仅将转写文本及附近的草稿文字发送给整理模型，不发送音频。",
+  "77b98934f11dc14a": "Clean up transcripts?",
+  "7698955f55003fda": "After each take, the transcript and nearby draft text are sent to the thread’s environment, which runs its cleanup model. Audio is never sent for cleanup.",
+  "e0ba31a8b02bd1a8": "启用",
+  "1b97c33e42a717f1": "草稿所在环境不可用，无法整理转写内容。",
+  "1db011556ef33d67": "已添加原始转写文本。",
+  "6efe47ed9a984825": "转写文本整理失败",
+  "bcf43ae7b6c16ae5": "正在整理…"
 }

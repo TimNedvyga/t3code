@@ -12802,5 +12802,16 @@
         "other": ["MCP サーバーの確認を ", ["count"], " 回試みました"]
       }
     ]
-  ]
+  ],
+  "b0f805eef23c03d4": "Could not save cleanup choice",
+  "9672487a555c8e95": "クリーンアップ",
+  "745975a3581da25c": "文字起こしを整形",
+  "5d9225bd1bc83965": "デフォルトではオフです。文字起こしと周辺の下書きテキストを整形モデルに送信します。音声は送信しません。",
+  "77b98934f11dc14a": "Clean up transcripts?",
+  "7698955f55003fda": "After each take, the transcript and nearby draft text are sent to the thread’s environment, which runs its cleanup model. Audio is never sent for cleanup.",
+  "e0ba31a8b02bd1a8": "オンにする",
+  "1b97c33e42a717f1": "下書きの環境を利用できないため、文字起こしを整形できません。",
+  "1db011556ef33d67": "元の文字起こしを追加しました。",
+  "6efe47ed9a984825": "文字起こしの整形に失敗しました",
+  "bcf43ae7b6c16ae5": "整形しています…"
 }

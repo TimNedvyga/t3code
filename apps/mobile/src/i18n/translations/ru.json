@@ -14372,5 +14372,16 @@
         "other": ["Попытка проверить MCP-серверы: ", ["count"], " раза"]
       }
     ]
-  ]
+  ],
+  "b0f805eef23c03d4": "Could not save cleanup choice",
+  "9672487a555c8e95": "Очистка",
+  "745975a3581da25c": "Очищать расшифровку",
+  "5d9225bd1bc83965": "По умолчанию выключено. Отправляет модели очистки расшифровку и соседний текст черновика, но никогда не аудио.",
+  "77b98934f11dc14a": "Clean up transcripts?",
+  "7698955f55003fda": "After each take, the transcript and nearby draft text are sent to the thread’s environment, which runs its cleanup model. Audio is never sent for cleanup.",
+  "e0ba31a8b02bd1a8": "Включить",
+  "1b97c33e42a717f1": "Окружение черновика недоступно для очистки расшифровки.",
+  "1db011556ef33d67": "Добавлена исходная расшифровка.",
+  "6efe47ed9a984825": "Не удалось очистить расшифровку",
+  "bcf43ae7b6c16ae5": "Очистка…"
 }

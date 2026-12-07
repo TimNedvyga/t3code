@@ -90,6 +90,7 @@ export function IssueCommentComposer(props: {
   const voiceInput = useVoiceInputController({
     ownerKey: props.ownerKey,
     label: props.label,
+    environmentId: props.environmentId,
     readDraftMessage: () => registry.get(draftAtom).body,
     selection,
     disabled: props.blocked !== null,
