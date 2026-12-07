@@ -15,6 +15,6 @@ public final class T3WorkspaceOrientationSubscriber: ExpoAppDelegateSubscriber {
       let orientations = Bundle.main.object(forInfoDictionaryKey: "UISupportedInterfaceOrientations~ipad") as? [String] ?? []
       return orientations == ["UIInterfaceOrientationPortrait"] ? .portrait : .all
     }
-    return window.map { Self.hingeWindows.contains($0) } == true ? .allButUpsideDown : .portrait
+    return window.map { Self.hingeWindows.contains($0) || Self.presentsMedia($0) } == true ? .allButUpsideDown : .portrait
   }
 }

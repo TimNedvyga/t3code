@@ -112,9 +112,14 @@ final class T3NativeFilePresentation: NSObject, QLPreviewControllerDataSource,
     preview.delegate = self
     preview.dataSource = self
     preview.onAppear = { [weak self] in self?.resumePendingDismissal() }
-    preview.onDismiss = { [weak self] in self?.finish() }
+    preview.onDismiss = { [weak self, weak presenter] in
+      self?.finish()
+      // Quick Look can still be the presented controller here.
+      DispatchQueue.main.async { T3WorkspaceOrientationSubscriber.mediaChanged(in: presenter?.view.window) }
+    }
     controller = preview
     presenter.present(preview, animated: !UIAccessibility.isReduceMotionEnabled) { [self] in
+      T3WorkspaceOrientationSubscriber.mediaChanged(in: presenter.view.window)
       resumePendingDismissal()
     }
     preview.presentationController?.delegate = self

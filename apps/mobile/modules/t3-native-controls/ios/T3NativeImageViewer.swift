@@ -52,7 +52,10 @@ final class T3NativeImageViewer: NSObject {
     for (index, placeholder) in placeholders.enumerated() {
       if let placeholder { viewer.setImage(placeholder, at: index, full: false) }
     }
-    presenter.present(T3ImageViewerNavigation(viewer: viewer), animated: false) { viewer.animateIn() }
+    presenter.present(T3ImageViewerNavigation(viewer: viewer), animated: false) {
+      viewer.animateIn()
+      T3WorkspaceOrientationSubscriber.mediaChanged(in: presenter.view.window)
+    }
     for index in urls.indices { load(index, retry: false) }
   }
 
@@ -767,7 +770,11 @@ final class T3ImageViewerController: UIViewController, UIScrollViewDelegate, UIG
   }
 
   private func finishClose() {
-    presentingViewController?.dismiss(animated: false) { [onDismissed] in onDismissed() }
+    let window = view.window
+    presentingViewController?.dismiss(animated: false) { [onDismissed] in
+      onDismissed()
+      T3WorkspaceOrientationSubscriber.mediaChanged(in: window)
+    }
   }
 
   // MARK: Gestures

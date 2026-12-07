@@ -89,6 +89,12 @@ match the URL the server sees and pairing fails with "The environment credential
 - Lucide project icons, as in the web client: the glyph bare in the project's color (web's 600 / 400
   shades by appearance; the rasterized thread-link chips use the -500 shade, one image for both),
   drawn from `lucide`'s icon data with `react-native-svg`. An unknown name falls back to the monogram.
+- Full-screen media turns on an iPhone: upstream keeps the iPhone in portrait
+  (`T3WorkspaceOrientationSubscriber`, app delegate mask); with `T3TimBuild` it allows landscape while
+  the image viewer (thread images, Mermaid diagrams) or Quick Look (other files) is presented
+  (`modules/t3-native-controls/ios/T3TimMediaOrientation.swift`). The app lays out in landscape under
+  the viewer, so the offsets of its scroll views are saved on opening and put back once it is portrait
+  again (only after a turn): without that, a thread lost its place by up to a screen. iPad unchanged.
 
 ## Build
 
