@@ -7,7 +7,11 @@ import { useServerConfigs } from "../../state/entities";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentQuery } from "../../state/query";
 import { useQuietThreadStructure } from "../../state/use-thread-detail";
-import { useHardwareKeyboardCommand } from "../keyboard/hardwareKeyboardCommands";
+import { useStableCallback } from "../../lib/useStableCallback";
+import {
+  type HardwareKeyboardCommand,
+  useHardwareKeyboardCommand,
+} from "../keyboard/hardwareKeyboardCommands";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import {
   acceptedPromptSuggestion,
@@ -22,6 +26,7 @@ export function ThreadPromptSuggestion(props: {
   readonly draft: string;
   readonly attachments: number;
   readonly busy: boolean;
+  readonly focused: boolean;
   readonly onAccept: (accepted: NonNullable<ReturnType<typeof acceptedPromptSuggestion>>) => void;
 }) {
   const { environmentId, thread } = props;
@@ -47,6 +52,7 @@ export function ThreadPromptSuggestion(props: {
   return text === null ? null : (
     <SuggestionChip
       text={text}
+      acceptsTab={props.focused}
       onAccept={() => {
         const accepted = acceptedPromptSuggestion(text, props.draft);
         if (accepted !== null) props.onAccept(accepted);
@@ -55,13 +61,20 @@ export function ThreadPromptSuggestion(props: {
   );
 }
 
-// Mounted only while shown, so Tab is claimed only then.
-function SuggestionChip(props: { readonly text: string; readonly onAccept: () => void }) {
+const NO_COMMANDS: ReadonlyArray<HardwareKeyboardCommand> = [];
+
+function SuggestionChip(props: {
+  readonly text: string;
+  readonly acceptsTab: boolean;
+  readonly onAccept: () => void;
+}) {
   const { themeAppearance } = useAppearancePreferences();
-  useHardwareKeyboardCommand("acceptPromptSuggestion", () => {
+  const accept = useStableCallback(() => {
     props.onAccept();
     return true;
   });
+  // Tab is claimed only from the composer: elsewhere it moves focus or belongs to another field.
+  useHardwareKeyboardCommand(props.acceptsTab ? "acceptPromptSuggestion" : NO_COMMANDS, accept);
   return (
     <Animated.View
       className="flex-row pb-2"

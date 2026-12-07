@@ -838,6 +838,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
               isSubmissionLocked ||
               isVoiceInputPresented
             }
+            focused={isFocused}
             onAccept={(accepted) => {
               props.onChangeDraftMessage(accepted.text);
               composerMenu.onSelectionChange(accepted.selection);
