@@ -24,16 +24,25 @@ vi.mock("../../lib/protectedData", () => ({ whenProtectedDataAvailable: async ()
 vi.mock("../../connection/runtime", async () => ({
   connectionAtomRuntime: Atom.runtime((await import("effect/http")).FetchHttpClient.layer),
 }));
-vi.mock("../../state/presentation", () => ({
-  environmentPresentations: {
-    presentationAtom: Atom.family((_id: string) =>
-      Atom.make({
-        connection: { phase: "connected" },
-        serverConfig: { environment: { capabilities: { voiceTranscription: true } } },
-      }),
-    ),
-  },
-}));
+vi.mock("../../state/presentation", async () => {
+  const { DEFAULT_SERVER_SETTINGS } = await import("@t3tools/contracts");
+  return {
+    environmentPresentations: {
+      presentationAtom: Atom.family((_id: string) =>
+        Atom.make({
+          connection: { phase: "connected" },
+          serverConfig: {
+            environment: { capabilities: { voiceTranscription: true } },
+            settings: {
+              ...DEFAULT_SERVER_SETTINGS,
+              speechProjectCustomWords: [{ term: "Fixture Project Word", aliases: [] }],
+            },
+          },
+        }),
+      ),
+    },
+  };
+});
 vi.mock("../../state/session", async () => {
   const Option = await import("effect/Option");
   return {
@@ -53,7 +62,10 @@ vi.mock("../../state/session", async () => {
   };
 });
 
-import { chooseTranscriptCleanup, createTranscriptCleanup } from "./transcriptCleanup";
+import { appAtomRegistry } from "../../state/atom-registry";
+import { decodeMacSettings, macSyncAtom } from "../mac-settings/macSettings";
+import { createTranscriptCleanup } from "./transcriptCleanup";
+import { chooseTranscriptCleanup, voiceTakeOptions } from "./voiceSettings";
 import { createVoiceInputTarget, VoiceInputSession } from "./voiceInputSession";
 
 const mac = EnvironmentId.make("mac");
@@ -62,7 +74,7 @@ function dictate(draft: { text: string; start: number }, cleanup = createTranscr
   const phases: string[] = [];
   const commits: string[] = [];
   const session: VoiceInputSession = new VoiceInputSession({
-    ...cleanup(() => session.environmentId),
+    ...cleanup(() => session),
     recorder: {
       uri: "file:///voice.m4a",
       prepareToRecordAsync: async () => {},
@@ -90,6 +102,7 @@ function dictate(draft: { text: string; start: number }, cleanup = createTranscr
         { start: draft.start, end: draft.start },
       ),
       environmentId: mac,
+      projectName: "Fixture Project",
     });
     await session.controller.stop();
     return { phases: [...new Set(phases)], commits };
@@ -157,4 +170,45 @@ it.each([
     "Transcript cleanup failed",
     expect.stringContaining("The original transcript was added."),
   );
+});
+
+it("sends the Mac's prompt, both dictionaries and the cue only when cleanup runs", async () => {
+  appAtomRegistry.set(macSyncAtom, {
+    settings: decodeMacSettings({
+      speechLanguage: "uk",
+      speechCustomWords: [{ term: "Fixture Term", aliases: ["fixture alias"] }],
+      speechPostProcessingPrompt: { mode: "custom", customInstructions: "Fixture instructions." },
+      speechCorrectionWord: "fixture cue",
+    }),
+    syncedAt: 1,
+    reached: true,
+  });
+  const words = [
+    { term: "Fixture Project Word", aliases: [] },
+    { term: "Fixture Term", aliases: ["fixture alias"] },
+  ];
+  await dictate({ text: "", start: 0 });
+  expect(voiceTakeOptions().transcription).toEqual({
+    speechLanguage: "uk",
+    speechTranslateToEnglish: false,
+    speechCustomWords: words,
+    speechHints: ["Fixture Project"],
+    speechRemoveFillerWords: true,
+    speechSilenceFiltering: true,
+  });
+  expect(mocks.fetch).not.toHaveBeenCalled();
+
+  chooseTranscriptCleanup(true);
+  mocks.fetch.mockResolvedValueOnce(Response.json({ text: "Send it." }));
+  await dictate({ text: "", start: 0 });
+  expect(voiceTakeOptions().transcription).toMatchObject({
+    speechHints: ["fixture cue", "Fixture Project"],
+    speechCorrectionWord: "fixture cue",
+  });
+  expect(JSON.parse(String(mocks.fetch.mock.lastCall![1]?.body)).options).toEqual({
+    speechCustomWords: words,
+    speechPostProcessingPrompt: { mode: "custom", customInstructions: "Fixture instructions." },
+    speechCorrectionWord: "fixture cue",
+  });
+  appAtomRegistry.set(macSyncAtom, { settings: {}, syncedAt: null, reached: null });
 });

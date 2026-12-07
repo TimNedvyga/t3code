@@ -6,7 +6,6 @@ import {
   type CloudSpeechModelId,
   type CloudSpeechProvider,
   type EnvironmentId,
-  DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
   type VoiceTranscriptionDestination,
 } from "@t3tools/contracts";
 import {
@@ -35,6 +34,7 @@ import { connectionAtomRuntime } from "../../connection/runtime";
 import { uuidv4 } from "../../lib/uuid";
 import { createEnvironmentTranscriber } from "./environmentTranscriber";
 import { readVoiceGrant, writeVoiceGrant, type VoiceGrant } from "./voiceGrantStorage";
+import { voiceTakeOptions } from "./voiceSettings";
 
 const storedGrant = Atom.make(Effect.promise(readVoiceGrant)).pipe(Atom.keepAlive);
 const choice = Atom.make<VoiceGrant | null | undefined>(undefined).pipe(Atom.keepAlive);
@@ -170,7 +170,7 @@ function environmentTranscriber(
               languages: status.languages,
               supportsLanguageDetection: status.supportsLanguageDetection ?? false,
             },
-            "auto",
+            voiceTakeOptions().transcription.speechLanguage,
           )
         : "auto";
     },
@@ -190,16 +190,11 @@ function environmentTranscriber(
                 prepared,
                 provider,
                 pcm,
-                DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+                voiceTakeOptions().transcription,
                 canSend,
                 model,
               )
-            : transcribeEnvironmentPcm(
-                prepared,
-                pcm,
-                DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
-                canSend,
-              ),
+            : transcribeEnvironmentPcm(prepared, pcm, voiceTakeOptions().transcription, canSend),
           signal,
           canSend,
         )

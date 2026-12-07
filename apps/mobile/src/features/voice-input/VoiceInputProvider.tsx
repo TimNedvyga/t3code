@@ -24,6 +24,7 @@ import {
   type VoiceTranscriber,
 } from "@t3tools/client-runtime/voice-input";
 import { createLazyVoiceRecorder } from "./lazyVoiceRecorder";
+import { macClientSettings } from "../mac-settings/macSettings";
 import { createTranscriptCleanup } from "./transcriptCleanup";
 import { VOICE_WAVEFORM_SAMPLE_COUNT } from "./voiceInputMetering";
 import { VoiceInputSession } from "./voiceInputSession";
@@ -64,7 +65,7 @@ export const localVoiceTranscriberAtom = makePermissionStatusAtom<
 >({
   label: "mobile:voice-input:transcriber",
   initial: "checking",
-  read: () => getLocalVoiceTranscriber().catch(() => null),
+  read: () => getLocalVoiceTranscriber(() => macClientSettings().speechLanguage).catch(() => null),
 }).pipe(Atom.keepAlive);
 
 const voiceInputAvailableAtom = Atom.make((get) => {
@@ -120,7 +121,7 @@ export const voiceInputAtom = Atom.make((get) => {
     },
   });
   const session: VoiceInputSession = new VoiceInputSession({
-    ...createTranscriptCleanup(() => session.environmentId),
+    ...createTranscriptCleanup(() => session),
     recorder,
     getTranscriber: () => {
       const route = registry.get(voiceRouteAtom);

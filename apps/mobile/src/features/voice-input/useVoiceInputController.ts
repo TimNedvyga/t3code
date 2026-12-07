@@ -5,7 +5,7 @@ import {
   type VoiceInputState,
 } from "@t3tools/client-runtime/voice-input";
 
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 
 import type { ComposerEditorSelection } from "../../components/ComposerEditor";
 import { useGlobalVoiceInput } from "./VoiceInputProvider";
@@ -17,6 +17,8 @@ export function useVoiceInputController(input: {
   readonly ownerKey: string | null;
   readonly label: string;
   readonly environmentId?: EnvironmentId | null;
+  readonly projectId?: ProjectId | null;
+  readonly projectName?: string | null;
   readonly readDraftMessage: () => string | null;
   readonly selection: ComposerEditorSelection;
   readonly disabled?: boolean;
@@ -64,6 +66,8 @@ export function useVoiceInputController(input: {
       ),
       label: captured.label,
       environmentId: captured.environmentId ?? null,
+      projectId: captured.projectId ?? null,
+      projectName: captured.projectName ?? null,
     });
   }, [session]);
   const state = global.ownerKey === input.ownerKey ? global.state : IDLE_STATE;

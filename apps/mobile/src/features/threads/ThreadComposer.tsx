@@ -468,6 +468,8 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     ownerKey: composerDraftKey,
     label: props.selectedThread.title || gt`Untitled thread`,
     environmentId: props.environmentId,
+    projectId: props.selectedThread.projectId,
+    projectName: project?.title ?? null,
     readDraftMessage: () => getComposerDraftSnapshot(composerDraftKey).text,
     selection: composerMenu.selection,
     hidden: props.hidden,

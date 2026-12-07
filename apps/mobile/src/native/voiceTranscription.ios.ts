@@ -44,11 +44,20 @@ function wrapError(
   return new VoiceTranscriptionError({ code, message, cause });
 }
 
-export async function getLocalVoiceTranscriber(): Promise<VoiceTranscriber | null> {
+export async function getLocalVoiceTranscriber(
+  speechLanguage: () => string = () => "auto",
+): Promise<VoiceTranscriber | null> {
   const locales = getPreferredLocales();
   // Availability is a device and OS check; which languages have a model only `prepare` knows.
   if (!native?.isAppleSpeechAvailable?.()) return null;
-  return { prepare: (options) => prepareVoiceTranscription(native, locales, options) };
+  return {
+    prepare: (options) => {
+      // As the web client's Apple Speech: the chosen language first, then the device's.
+      const language = speechLanguage();
+      const ordered = language === "auto" ? locales : [language, ...locales];
+      return prepareVoiceTranscription(native, ordered, options);
+    },
+  };
 }
 
 async function prepareVoiceTranscription(

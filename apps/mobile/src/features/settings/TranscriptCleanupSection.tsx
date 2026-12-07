@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
-import { chooseTranscriptCleanup, transcriptCleanupAtom } from "../voice-input/transcriptCleanup";
+import { chooseTranscriptCleanup, transcriptCleanupAtom } from "../voice-input/voiceSettings";
 import { SettingsSection } from "./components/SettingsSection";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 

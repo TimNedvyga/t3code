@@ -7,7 +7,7 @@ import {
   type VoiceInputPhase,
   type VoiceInputState,
 } from "@t3tools/client-runtime/voice-input";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 
 import { m } from "../../i18n/messages";
 import { normalizeVoiceInputDecibels, VOICE_WAVEFORM_SAMPLE_COUNT } from "./voiceInputMetering";
@@ -20,6 +20,8 @@ export type VoiceInputTarget = {
   readonly ownerKey: string;
   readonly label?: string;
   readonly environmentId?: EnvironmentId | null;
+  readonly projectId?: ProjectId | null;
+  readonly projectName?: string | null;
   readonly readDraft: () => VoiceDraftSnapshot | null;
   readonly commitDraft: VoiceInputControllerDependencies["commitDraft"];
 };
@@ -111,6 +113,14 @@ export class VoiceInputSession {
 
   get environmentId(): EnvironmentId | null {
     return this.target?.environmentId ?? null;
+  }
+
+  get projectId(): ProjectId | null {
+    return this.target?.projectId ?? null;
+  }
+
+  get projectName(): string | null {
+    return this.target?.projectName ?? null;
   }
 
   readonly subscribe = (listener: () => void): (() => void) => {
