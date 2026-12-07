@@ -4,8 +4,23 @@ The iOS app under Tim's own identity: name `T3`, bundle `com.respiregames.t3code
 One switch, `T3CODE_TIM_BUILD=1` (env or the repository-root `.env.local`), applies `tim.config.ts`:
 
 - Off: T3 Connect relay and Clerk (no keys set), Apple sign-in, Expo OTA updates, the t3.codes
-  associated domains, the push entitlement, the widgets and their Live Activity.
-- On: the share extension `com.respiregames.t3code.sharing` with App Group `group.com.respiregames.t3code`.
+  associated domains, upstream's widgets and their Live Activity (relay-fed).
+- On: the share extension `com.respiregames.t3code.sharing` with App Group `group.com.respiregames.t3code`,
+  and T3Pad's native layer (below).
+
+## Native layer
+
+T3Pad's alerts, Live Activity and widgets, fed by T3Pad's push watcher (`door/push.py`) instead of the
+relay. Design: `~/claude-memory/docs/t3pad/specs/2026-12-07-t3-mobile-stage2-design.md`.
+
+- `plugins/withTimNative.cjs` adds two extension targets, `T3Notify` (`com.respiregames.t3code.notify`,
+  notification service) and `T3Widgets` (`com.respiregames.t3code.widgets`, widgets and Live Activity),
+  iOS 26, both in the App Group. Their sources stay in `tim-native/<Target>/` (with each target's
+  `Info.plist` and entitlements) and are referenced from the Xcode project: a Swift edit needs no
+  prebuild, a new file does (`fingerprint.config.js` hashes the file list, so `ship-mobile.sh` runs it).
+- The app gets `aps-environment` (always `development`: device builds, Release included, are signed for
+  development, so their tokens are sandbox), communication notifications, the Live Activity keys and the
+  `remote-notification` background mode.
 
 The app pairs directly with a T3 server by host and pairing token; the server's TLS certificate must be
 trusted by the device (no custom trust in the app). Enter the address with `https://`: a bare IP means
@@ -59,4 +74,4 @@ xcodebuild -workspace T3.xcworkspace -scheme T3 -configuration Release \
 - `expo prebuild` regenerates `ios/` even without `--clean`, Pods included: always run it with the
   locale above so its `pod install` succeeds.
 - Expo sets the signing team before expo-sharing adds its target; `tim.config.ts` sets it again after.
-- New App IDs or profiles fail with "No Accounts" while the Mac's screen is locked.
+- New App IDs or profiles fail with "No Accounts" while the Mac's screen is locked, `caffeinate` or not.
