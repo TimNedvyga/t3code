@@ -7,6 +7,7 @@ import { Platform, View } from "react-native";
 import Svg, { Rect, Text } from "react-native-svg";
 import { useResolveClassNames } from "uniwind";
 
+import { LucideIconShapes } from "../components/LucideProjectIcon";
 import { countGlyphs, projectIconColorClassNames, type ProjectIconGlyph } from "../lib/projectIcon";
 
 const TILE_SIZE = 48;
@@ -25,13 +26,16 @@ const listeners = new Set<() => void>();
 
 export function projectGlyphKey(glyph: ProjectIconGlyph): string {
   return JSON.stringify(
-    glyph.kind === "emoji" ? ["emoji", glyph.emoji] : ["monogram", glyph.text, glyph.color],
+    glyph.kind === "emoji"
+      ? ["emoji", glyph.emoji]
+      : [glyph.kind, glyph.kind === "lucide" ? glyph.name : glyph.text, glyph.color],
   );
 }
 
 function decodeGlyphKey(key: string): ProjectIconGlyph {
   const [kind, text, color] = JSON.parse(key) as [string, string, ProjectIconColor];
-  return kind === "emoji" ? { kind: "emoji", emoji: text } : { kind: "monogram", text, color };
+  if (kind === "emoji") return { kind: "emoji", emoji: text };
+  return kind === "lucide" ? { kind, name: text, color } : { kind: "monogram", text, color };
 }
 
 function rasterize(key: string): Promise<string> {
@@ -125,6 +129,8 @@ function GlyphCapture(props: { readonly tile: PendingTile }) {
           >
             {props.tile.glyph.emoji}
           </Text>
+        ) : props.tile.glyph.kind === "lucide" ? (
+          <LucideTile name={props.tile.glyph.name} color={props.tile.glyph.color} />
         ) : (
           <MonogramTile text={props.tile.glyph.text} color={props.tile.glyph.color} />
         )}
@@ -159,4 +165,9 @@ function MonogramTile(props: { readonly text: string; readonly color: ProjectIco
       </Text>
     </>
   );
+}
+
+function LucideTile(props: { readonly name: string; readonly color: ProjectIconColor }) {
+  const color = useResolveClassNames(projectIconColorClassNames(props.color).text).color;
+  return <LucideIconShapes name={props.name} color={String(color)} scale={TILE_SIZE / 24} />;
 }

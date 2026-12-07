@@ -29,6 +29,23 @@ describe("resolveProjectChipIcon", () => {
         null,
         favicon,
       ),
+    ).toEqual({ kind: "lucide", name: "rocket", color: "emerald" });
+  });
+
+  it("falls back to a monogram only for an unknown Lucide name", () => {
+    expect(
+      resolveProjectChipIcon(
+        project("lucide proj", { kind: "lucide", name: "no-such-icon", color: "emerald" }),
+        null,
+        () => null,
+      ),
     ).toEqual({ kind: "monogram", text: "LP", color: "emerald" });
+    expect(
+      resolveProjectChipIcon(
+        project("sand", { kind: "lucide", name: "home", color: "red" }),
+        null,
+        () => null,
+      ),
+    ).toEqual({ kind: "lucide", name: "home", color: "red" });
   });
 });

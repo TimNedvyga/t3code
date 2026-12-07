@@ -20,10 +20,10 @@ import {
   projectAutoMonogram,
   projectIconColorClassNames,
   resolveProjectIconGlyph,
-  resolveProjectIconSymbol,
   type ProjectIconGlyph,
 } from "../lib/projectIcon";
 import { resolveProjectFaviconColorScheme } from "@t3tools/shared/projectFaviconColorScheme";
+import { LucideProjectIcon } from "./LucideProjectIcon";
 
 import {
   beginProjectFaviconRequest,
@@ -47,7 +47,6 @@ export const ProjectFavicon = memo(function ProjectFavicon(props: {
   readonly fallbackProjects?: ReadonlyArray<ProjectFaviconSource>;
 }) {
   const size = props.size ?? 42;
-  const symbol = resolveProjectIconSymbol(props.projectIcon);
   const glyph = resolveProjectIconGlyph(props.projectIcon, props.projectTitle);
   const faviconUrl = useAtomValue(
     props.workspaceRoot == null || glyph !== null
@@ -66,17 +65,6 @@ export const ProjectFavicon = memo(function ProjectFavicon(props: {
         ? getProjectFaviconResourceKey(props.environmentId, props.workspaceRoot, props.faviconPath)
         : getProjectFaviconCacheKey(props.environmentId, props.workspaceRoot, renderableFaviconUrl)
       : null;
-
-  if (symbol !== null) {
-    return (
-      <SymbolView
-        name={symbol.name}
-        size={size}
-        tintColorClassName={projectIconColorClassNames(symbol.color).tint}
-        type="monochrome"
-      />
-    );
-  }
 
   if (glyph !== null) {
     return <ProjectIconGlyphView glyph={glyph} size={size} />;
@@ -150,6 +138,9 @@ function ProjectIconGlyphView(props: { readonly glyph: ProjectIconGlyph; readonl
         </AppText>
       </View>
     );
+  }
+  if (glyph.kind === "lucide") {
+    return <LucideProjectIcon name={glyph.name} color={glyph.color} size={size} />;
   }
 
   const colors = projectIconColorClassNames(glyph.color);
