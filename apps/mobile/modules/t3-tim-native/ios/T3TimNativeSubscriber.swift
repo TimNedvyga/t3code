@@ -9,8 +9,22 @@ public final class T3TimNativeSubscriber: ExpoAppDelegateSubscriber {
   private var here: Task<Void, Never>?
 
   public func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-    if Self.on { Push.start(application) }
+    guard Self.on else { return true }
+    Push.start(application)
+    // T3Pad's quick actions; expo-quick-actions misses one that cold-starts a scene app before JS listens.
+    application.shortcutItems = [("new", "New Thread", "square.and.pencil"), ("dictate", "Dictate", "mic")].map {
+      UIApplicationShortcutItem(type: $0, localizedTitle: $1, localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: $2))
+    }
     return true
+  }
+
+  public func application(
+    _ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem,
+    completionHandler: @escaping (Bool) -> Void
+  ) {
+    guard Self.on, ["new", "dictate"].contains(shortcutItem.type) else { return completionHandler(false) }
+    Asks.post(shortcutItem.type)
+    completionHandler(true)
   }
 
   public func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
