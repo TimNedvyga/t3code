@@ -46,7 +46,9 @@ enum Push {
 
   // Background pushes can be late or dropped, and iOS keeps only the last one it holds back: the watcher's list wins.
   static func settle() async {
-    guard let (data, _) = try? await URLSession.shared.data(from: Door.push.appending(path: "state")),
+    var request = URLRequest(url: Door.push.appending(path: "state"))
+    request.timeoutInterval = 5  // as Watcher's
+    guard let (data, _) = try? await URLSession.shared.data(for: request),
           let state = try? JSONDecoder().decode(State.self, from: data) else { return }
     let center = UNUserNotificationCenter.current()
     let gone = await center.deliveredNotifications().filter { !state.notified.contains($0.request.content.threadIdentifier) }

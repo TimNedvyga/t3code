@@ -27,8 +27,9 @@ relay, and its intents, quick actions and Pencil squeeze. Design: `~/claude-memo
   acts only when Info.plist `T3TimBuild` is true, and a conditional link would need its own config) is
   T3Pad's `Push.swift` and `Watcher.swift`: at launch it asks for notification permission and registers
   the device token with the watcher (`https://192.168.1.84:3776/register`, `app` =
-  `com.respiregames.t3code`); a background push sets the badge, and a `clear` removes the thread's alerts
-  and answers `/got`; on each return to the foreground the watcher's `/state` decides which alerts stay and
+  `com.respiregames.t3code`); a background push sets the badge, and a `clear` removes the thread's alerts,
+  completes, then answers `/got` (the watcher's calls time out at 5 s: away from home they would outlast the
+  background time); on each return to the foreground the watcher's `/state` decides which alerts stay and
   the badge, and the app posts `/here` every minute (`/away` when it leaves). `ios/Shared/` (`Door.swift`,
   `Watcher.swift`, `ThreadsActivity.swift`) is compiled into T3Widgets too. expo-notifications stays the notification center's
   delegate: a tap opens the alert's `body.deepLink` through upstream's handler, and a banner shows in

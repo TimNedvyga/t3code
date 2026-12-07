@@ -36,7 +36,8 @@ public final class T3TimNativeSubscriber: ExpoAppDelegateSubscriber {
     if Self.on { NSLog("apns %@", "\(error)") }
   }
 
-  // Completed only after the work: the app may be suspended again as soon as it is.
+  // Completed once the alerts are gone: the watcher's calls after it are best effort, away from home they would
+  // outlast the background time.
   public func application(
     _ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
     fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
@@ -46,9 +47,10 @@ public final class T3TimNativeSubscriber: ExpoAppDelegateSubscriber {
     Task { @MainActor in
       // iOS does not apply a background push's badge by itself.
       if let badge { try? await UNUserNotificationCenter.current().setBadgeCount(badge) }
-      if let thread { await Push.remove(thread: thread); await Watcher.got(thread) }
-      await Push.settle()
+      if let thread { await Push.remove(thread: thread) }
       completionHandler(.newData)
+      if let thread { await Watcher.got(thread) }
+      await Push.settle()
     }
   }
 

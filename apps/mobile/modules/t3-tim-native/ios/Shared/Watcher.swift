@@ -22,6 +22,7 @@ enum Watcher {
   @MainActor private static func post(_ path: String, _ body: [String: String?]) async {
     var request = URLRequest(url: Door.push.appending(path: path))
     request.httpMethod = "POST"
+    request.timeoutInterval = 5  // not the default 60 s: away from home the address does not answer
     let device = UIDevice.current.identifierForVendor?.uuidString
     request.httpBody = try? JSONEncoder().encode(body.merging(["device": device, "app": Door.app]) { own, _ in own })
     _ = try? await URLSession.shared.data(for: request)  // the watcher may be down
