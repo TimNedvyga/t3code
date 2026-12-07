@@ -15,7 +15,8 @@ relay, and its intents, quick actions and Pencil squeeze. Design: `~/claude-memo
 
 - `plugins/withTimNative.cjs` adds two extension targets, `T3Notify` (`com.respiregames.t3code.notify`,
   notification service) and `T3Widgets` (`com.respiregames.t3code.widgets`, widgets and Live Activity),
-  iOS 26, both in the App Group. Their sources stay in `tim-native/<Target>/` (with each target's
+  iOS 26, neither in the App Group (nothing they keep is shared: the widgets cache in their own defaults, as
+  T3Pad's). Their sources stay in `tim-native/<Target>/` (with each target's
   `Info.plist` and entitlements) and are referenced from the Xcode project: a Swift edit needs no
   prebuild, a new file does (`fingerprint.config.js` hashes the file list when `T3CODE_TIM_BUILD=1` is in the
   environment, so `ship-mobile.sh` runs it).
